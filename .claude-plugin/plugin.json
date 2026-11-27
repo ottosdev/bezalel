@@ -1,0 +1,9 @@
+{
+  "name": "bezalel",
+  "version": "0.1.0",
+  "description": "Spec-driven development from problem to delivered system: knowledge base, gated agent team, evals and reports.",
+  "author": {
+    "name": "Otto"
+  },
+  "keywords": ["spec-driven", "knowledge-base", "agents", "evals"]
+}
