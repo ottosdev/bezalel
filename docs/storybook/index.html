@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bezalel Storybook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE work: documento de produto para ler, discutir e decidir
+   IDEA o mapa de uma linha de metrô: cada fase é uma estação, a demanda é a viagem
+   PICTURE linha com estações, ramal novo/existente na triagem e retorno tracejado ao histórico
+   COLOUR verde profundo #00463c no topo, branco, lima #e6f5c8, coral #ff6f59 para riscos
+   TYPE Inter Tight 700 + Inter
+   LAYOUT título no alto, mapa largo embaixo; abaixo de 760px o mapa vira vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1412);--ink:light-dark(#10201c,#e8efec);--mut:light-dark(#4c5f59,#a3b3ad);--g:#00463c;--gd:light-dark(#00463c,#0a2e28);--lime:#e6f5c8;--coral:#ff6f59;--amber:light-dark(#9a6400,#ffc857);--line:light-dark(#d5e0dc,#26332f);--soft:light-dark(#f1f7f4,#141e1b);--acc:light-dark(#00695a,#8fd6c3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:12px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+code{font:13.5px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--gd);color:#fff}
+.top p{color:#d7e8e2}
+.ver{display:inline-block;background:var(--lime);color:var(--g);font-weight:600;font-size:14px;padding:3px 10px;border-radius:99px;margin-bottom:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.stmt{font-size:17px;border-left:3px solid var(--lime);padding-left:16px;color:#fff !important}
+.fig{position:relative;height:330px;margin-top:28px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .st{cursor:pointer}
+.fig .st:hover circle,.fig .st:focus circle{fill:var(--lime)}
+.fig text{font:500 14px Inter,sans-serif;fill:#fff}
+.fig .sm{font-size:13px;fill:#cfe3dc}
+.hint{font-size:14px;color:#cfe3dc;margin-top:6px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+@media(max-width:900px){nav.scroll{position:static}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card ul,.card ol{margin:6px 0 0;padding-left:20px}
+.card li{margin-bottom:6px}
+.out{margin-top:12px;font-size:14px;color:var(--mut)}
+.out b{color:var(--ink)}
+section+section{border-top:1px solid var(--line)}
+.lead{font-size:17px;color:var(--mut)}
+.prin{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:16px}
+.prin li{border-top:3px solid var(--acc);padding-top:10px}
+.prin b{display:block;font-family:"Inter Tight",sans-serif;font-size:18px;margin-bottom:4px}
+.tog{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px;margin:8px 0 18px}
+.tog button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:7px;background:none;color:var(--ink);cursor:pointer}
+.tog button[aria-pressed=true]{background:var(--g);color:#fff}
+.btn{border:1px solid var(--line);background:var(--bg)}
+.btn.pri{background:var(--g);color:#fff;border-color:var(--g)}
+button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.chunk{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.4fr);gap:20px;align-items:center;margin:0 0 20px}
+.bigdoc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:18px;min-height:220px;position:relative}
+.bigdoc i{display:block;height:7px;border-radius:4px;background:var(--line);margin:9px 0}
+.bigdoc span{position:absolute;bottom:12px;left:18px;font-size:14px;color:var(--mut)}
+.arrow{font:700 28px "Inter Tight",sans-serif;color:var(--acc)}
+.pieces{display:grid;gap:10px}
+.piece{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 14px;font-size:14px;background:var(--bg)}
+.piece b{font-family:"Inter Tight",sans-serif}
+pre{background:light-dark(#0f1f1b,#08100e);color:#dcefe8;border-radius:10px;padding:16px;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:0}
+.codebox{position:relative}
+.copy{position:absolute;top:8px;right:8px;font:600 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid #3a514a;background:#17302a;color:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td:first-child{font-weight:600}
+.risk{border-left:4px solid var(--coral)}
+.loop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.loop span{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500}
+.loop em{font-style:normal;color:var(--acc);font-weight:700}
+.loop .bad{border-color:var(--coral)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li b{font-family:"Inter Tight",sans-serif}
+.now{color:var(--coral);font-weight:600;font-size:14px}
+.sim{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.simbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.ask{flex:1 1 20em;font-size:15px;border-left:3px solid var(--acc);padding:4px 12px}
+.ask small{display:block;color:var(--mut);font-size:13px}
+.track{display:flex;flex-wrap:wrap;gap:6px;padding:14px}
+.track button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer}
+.track button.done{color:var(--ink);border-color:var(--acc)}
+.track button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.detail{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;padding:6px 20px 20px}
+.who{font-size:14px;color:var(--acc);font-weight:600}
+.files{display:grid;gap:6px;margin-top:6px}
+.files code{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:6px 10px;display:block}
+.vd{display:inline-block;font-weight:700;font-size:14px;border-radius:6px;padding:3px 10px;margin-top:8px;white-space:nowrap}
+.vd.ok{background:var(--lime);color:var(--g)}.vd.gate{background:var(--g);color:#fff}.vd.warn{background:#ffe3a6;color:#5a3a00}.vd.bad{background:var(--coral);color:#2a0a05}
+.roles{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:20px}
+.rlist{display:grid;gap:6px;align-content:start}
+.rlist button{font:600 15px Inter,sans-serif;text-align:left;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.rlist button code{color:var(--mut);font-size:12.5px;margin-left:6px}
+.rlist button[aria-pressed=true]{border-color:var(--g);background:var(--soft);box-shadow:inset 4px 0 0 var(--g)}
+.rq{border-top:1px solid var(--line);padding:10px 0}
+.rq span{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.example{margin-top:12px;border-left:3px solid var(--amber);padding:10px 14px;background:var(--soft);border-radius:0 8px 8px 0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tags span{font-size:14px;font-weight:600;border-radius:6px;padding:3px 10px;border:1px solid var(--line)}
+.phases{display:grid;gap:8px}
+.phase{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.phase summary{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-height:52px;padding:8px 16px;cursor:pointer;list-style:none}
+.phase summary::-webkit-details-marker{display:none}
+.phase summary b{font-family:"Inter Tight",sans-serif;white-space:nowrap;color:var(--acc)}
+.phase summary span{font-weight:600;flex:1 1 12em}
+.phase summary em,.phase summary i{font-style:normal;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px}
+.phase summary em{background:var(--lime);color:var(--g)}
+.phase summary i{background:var(--coral);color:#2a0a05}
+.phase[open]{border-color:var(--acc)}
+.pb{padding:0 16px 16px}
+footer{background:var(--gd);color:#d7e8e2;font-size:14px}
+@media(max-width:760px){.hero,.grid2,.detail,.roles{grid-template-columns:minmax(0,1fr)}.fig{height:560px}.chunk{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);justify-self:center}.rlist{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-weight:500}.steps li{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fig .tok{display:none}}
+/* Menu lateral flutuante */
+.side{position:fixed;top:14px;left:14px;bottom:14px;width:288px;z-index:30;display:flex;flex-direction:column;background:light-dark(rgba(255,255,255,.94),rgba(16,24,22,.94));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px light-dark(rgba(0,40,34,.16),rgba(0,0,0,.5));transition:transform .28s ease,opacity .28s ease}
+.side-hd{display:flex;align-items:center;gap:10px;padding:16px 16px 10px}
+.side-hd .logo{width:34px;height:34px;border-radius:10px;background:var(--g);color:var(--lime);display:grid;place-items:center;font:700 17px "Inter Tight",sans-serif;flex:none}
+.side-hd b{display:block;font:700 16px "Inter Tight",sans-serif}
+.side-hd small{display:block;font-size:12.5px;color:var(--mut);line-height:1.3}
+.side-x{margin-left:auto;flex:none;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:16px}
+.side-prog{margin:0 16px 8px;height:4px;border-radius:9px;background:var(--line);overflow:hidden}
+.side-prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+.side-where{margin:0 16px 10px;font-size:12.5px;color:var(--mut)}
+.side-where b{color:var(--ink)}
+.side-body{flex:1;overflow-y:auto;padding:0 10px 10px;scrollbar-width:thin}
+.side-g{margin:12px 6px 4px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.side-body a{display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px 8px;padding:8px 10px;border-radius:10px;color:var(--ink);text-decoration:none;position:relative}
+.side-body a .n{grid-row:span 2;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 12px "Inter Tight",sans-serif;background:var(--soft);border:1px solid var(--line);color:var(--acc)}
+.side-body a .t{font-weight:600;font-size:14.5px;line-height:1.3}
+.side-body a .d{font-size:12.5px;color:var(--mut);line-height:1.35}
+.side-body a:hover,.side-body a:focus-visible{background:var(--soft);outline:none}
+.side-body a.on{background:var(--soft)}
+.side-body a.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--acc)}
+.side-body a.on .n{background:var(--g);color:#fff;border-color:var(--g)}
+.side-body a.star .n{background:var(--lime);color:var(--g);border-color:var(--lime)}
+.side-ft{padding:12px 14px 14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.side-ft .btn{width:100%;min-height:42px;font-size:14.5px}
+.side-ft p{margin:0;font-size:12px;color:var(--mut);text-align:center}
+.fab{position:fixed;left:16px;bottom:16px;z-index:31;display:none;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:99px;border:0;background:var(--g);color:#fff;font:600 15px Inter,sans-serif;box-shadow:0 10px 30px rgba(0,40,34,.3);cursor:pointer}
+.scrim{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.35);display:none}
+@media(min-width:1100px){body{padding-left:316px}body.side-off{padding-left:0}body.side-off .side{transform:translateX(calc(-100% - 30px));opacity:0;pointer-events:none}body.side-off .fab{display:inline-flex}}
+@media(max-width:1099px){.side{transform:translateX(calc(-100% - 30px));opacity:0;pointer-events:none;width:min(320px,calc(100vw - 28px))}body.side-open .side{transform:none;opacity:1;pointer-events:auto}body.side-open .scrim{display:block}.fab{display:inline-flex}body.side-open .fab{display:none}}
+@media(prefers-reduced-motion:reduce){.side{transition:none}}
+/* Como usar */
+.howto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;counter-reset:h;list-style:none;padding:0;margin:18px 0 26px}
+.howto li{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.howto li::before{counter-increment:h;content:counter(h);position:absolute;top:16px;right:16px;font:700 30px "Inter Tight",sans-serif;color:var(--line)}
+.howto h3{padding-right:30px}
+.howto pre{margin:10px 0 8px;font-size:13px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:1500px){.howto{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:620px){.howto{grid-template-columns:minmax(0,1fr)}}
+.howto p{font-size:14.5px;margin:0 0 6px}
+.howto .out{margin-top:6px}
+.yesno{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:26px}
+.yesno .card h3{font-size:16px}
+.yesno .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.yesno .chips span{font:600 13.5px ui-monospace,Menlo,monospace;border-radius:7px;padding:4px 10px;background:var(--lime);color:var(--g)}
+.yesno .no .chips span{background:light-dark(#ffe1dc,#3a1712);color:light-dark(#8a2414,#ffb4a6)}
+/* Modo demonstração */
+.demo{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
+.demo-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.demo-bar .sp{flex:1}
+.demo-bar label{font-size:13.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.demo-bar select{font:600 13.5px Inter,sans-serif;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
+.demo-steps{display:flex;gap:6px;overflow-x:auto;padding:12px 14px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.demo-steps button{flex:none;font:600 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer}
+.demo-steps button.done{color:var(--ink);border-color:var(--acc)}
+.demo-steps button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.demo-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.term{background:#0d1714;color:#dcefe8;padding:0;display:flex;flex-direction:column;min-height:440px}
+.term-top{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid #1f2f2a;font:12.5px ui-monospace,Menlo,monospace;color:#8fb3a8}
+.term-top i{width:11px;height:11px;border-radius:50%;background:#2c3f39}
+.term-top i:nth-child(1){background:#ff6f59}.term-top i:nth-child(2){background:#ffc857}.term-top i:nth-child(3){background:#8fd6c3}
+.term-top span{margin-left:8px}
+.term-log{flex:1;overflow-y:auto;padding:14px;display:grid;align-content:start;gap:10px;font-size:14px;max-height:470px;scroll-behavior:smooth}
+.msg{border-radius:10px;padding:10px 12px;line-height:1.5;animation:pop .25s ease}
+.msg small{display:block;font:700 11.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.msg.you{background:#17302a;border-left:3px solid var(--lime)}
+.msg.you small{color:var(--lime)}
+.msg.you code{color:#fff}
+.msg.bz{background:#121f1b;border:1px solid #1f2f2a}
+.msg.bz small{color:#8fd6c3}
+.msg.ag{background:#121f1b;border:1px dashed #2c4a41;color:#b9d3ca;font-size:13.5px}
+.msg.ag small{color:#ffc857}
+.msg.gate{background:#2a1d0e;border:1px solid #ffc857}
+.msg.gate small{color:#ffc857}
+.msg ul{margin:4px 0 0;padding-left:18px}
+.msg code{font-size:12.5px;color:#e6f5c8}
+.caret{display:inline-block;width:8px;height:15px;background:#e6f5c8;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.demo-side{border-left:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
+.explain{padding:18px;border-bottom:1px solid var(--line)}
+.explain .who{display:block;margin-bottom:4px}
+.explain h3{font-size:18px}
+.explain p{font-size:14.5px;margin:6px 0 0}
+.explain .tipbox{margin-top:12px;border-left:3px solid var(--amber);background:var(--soft);padding:8px 12px;border-radius:0 8px 8px 0;font-size:13.5px}
+.tree{position:relative;padding:14px 18px;overflow-y:auto;max-height:300px}
+.tree h4{margin:0 0 8px;font:600 13px Inter,sans-serif;color:var(--mut)}
+.tree ul{list-style:none;margin:0;padding:0;font:12.5px/1.7 ui-monospace,Menlo,monospace}
+.tree li{display:flex;gap:6px;align-items:baseline;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree li.new{color:var(--acc);font-weight:700}
+.tree li.new::after{content:"novo";font:700 10.5px Inter,sans-serif;background:var(--lime);color:var(--g);border-radius:5px;padding:0 6px;margin-left:4px}
+.tree .empty{font-size:13.5px;color:var(--mut)}
+.demo-note{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+@media(max-width:900px){.demo-main{grid-template-columns:minmax(0,1fr)}.demo-side{border-left:0;border-top:1px solid var(--line)}.yesno{grid-template-columns:minmax(0,1fr)}.term-log{max-height:380px}}
+@media(prefers-reduced-motion:reduce){.msg{animation:none}.caret{animation:none}.term-log{scroll-behavior:auto}}
+
+.side-ft a.btn{display:grid;place-items:center;text-decoration:none;width:100%;min-height:42px;font-size:14.5px}
+.ptop{background:var(--gd);color:#fff;padding:clamp(22px,3vw,36px) max(5vw,16px)}
+.ptop .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.ptop a{color:var(--lime);text-decoration:none;font-weight:600}
+.ptop span{color:#cfe3dc;font-size:14px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px max(5vw,16px);max-width:1240px;margin:0 auto}
+.pager a{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--ink);background:var(--soft)}
+.pager a:hover{border-color:var(--acc)}
+.pager small{display:block;color:var(--mut);font-size:13px}
+.pager b{font-family:"Inter Tight",sans-serif;font-size:18px}
+.pager .nx{text-align:right;grid-column:2}
+.chap{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:8px}
+.chap a{display:block;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--ink);background:var(--soft)}
+.chap a:hover{border-color:var(--acc)}
+.chap .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--g);color:#fff;font:700 13px "Inter Tight",sans-serif;margin-bottom:8px}
+.chap b{display:block;font-family:"Inter Tight",sans-serif;font-size:18px;margin-bottom:4px}
+.chap span.d{color:var(--mut);font-size:14px}
+.chap-g{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:26px 0 4px}
+.concept-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.concept-nav a{border:1px solid var(--line);border-radius:99px;padding:6px 14px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+.concept-nav a:hover{background:var(--soft)}
+.sdlc,.trail{list-style:none;padding:0;margin:14px 0 0;counter-reset:s;display:grid;gap:10px}
+.sdlc li,.trail li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--soft)}
+.sdlc li::before,.trail li::before{content:counter(s);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 14px "Inter Tight",sans-serif}
+.sdlc b,.trail b{font-family:"Inter Tight",sans-serif;font-size:17px}
+.sdlc span,.trail span{color:var(--mut);font-size:15px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.map{width:100%;border-collapse:collapse;font-size:15px}
+table.map th,table.map td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.map th{background:var(--soft);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+#clist button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+
+.card pre{white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<aside class="side" id="side" aria-label="Menu do storybook">
+<div class="side-hd"><span class="logo" aria-hidden="true">B</span><div><b>Bezalel</b><small>Guia do plugin, página por página</small></div><button class="side-x" id="sideX" aria-label="Fechar o menu" title="Fechar o menu (tecla M)">✕</button></div>
+<div class="side-prog" aria-hidden="true"><i id="sideBar"></i></div>
+<p class="side-where" id="sideWhere">Você está em: <b>Início</b></p>
+<nav class="side-body" aria-label="Páginas">
+<div class="side-g">Comece aqui</div>
+<a href="#inicio"><span class="n">⌂</span><span class="t">Início</span><span class="d">O que é o Bezalel e o mapa do fluxo</span></a>
+<a href="../playbook.html" class="star"><span class="n">☰</span><span class="t">Playbook: instalar e usar</span><span class="d">O passo a passo para fazer: instalar, comandos, portões, checklist</span></a>
+<a href="#demonstracao"><span class="n">▶</span><span class="t">Demonstração</span><span class="d">Uma sessão real, do init ao fechamento</span></a>
+<div class="side-g">Entenda a ideia</div>
+<a href="#conceitos"><span class="n">∑</span><span class="t">Conceitos</span><span class="d">SDD, SDLC e as teorias por trás de cada peça</span></a>
+<a href="#simulacao"><span class="n">▶</span><span class="t">Simulação</span><span class="d">Uma demanda inteira, agente por agente</span></a>
+<a href="#principios"><span class="n">5</span><span class="t">Princípios e idioma</span><span class="d">As cinco regras e a regra do idioma</span></a>
+<div class="side-g">O fluxo, passo a passo</div>
+<a href="#triagem"><span class="n">1</span><span class="t">Triagem</span><span class="d"><code>/bezalel:init</code>: projeto novo ou existente</span></a>
+<a href="#base"><span class="n">2</span><span class="t">Base de conhecimento</span><span class="d"><code>/bezalel:ingest</code>: documento grande vira chunks</span></a>
+<a href="#modulos"><span class="n">3</span><span class="t">Módulos</span><span class="d">PRD (o que deveria ser) e status (como está)</span></a>
+<a href="#agentes"><span class="n">4</span><span class="t">Agentes</span><span class="d">Os 8 agentes: o que fazem e o que não fazem</span></a>
+<a href="#evals"><span class="n">5</span><span class="t">Evals</span><span class="d">Depois de pronta, a IA tenta quebrar a entrega</span></a>
+<a href="#entrega"><span class="n">6</span><span class="t">Entrega</span><span class="d">O <code>delivery.md</code> que fecha cada demanda</span></a>
+<a href="#skills"><span class="n">7</span><span class="t">Skills</span><span class="d">Padrões do projeto viram skills, com aprovação</span></a>
+<div class="side-g">Bastidores</div>
+<a href="#bastidores"><span class="n">⧉</span><span class="t">Plugin e pastas</span><span class="d">Por que um plugin, e o que fica onde</span></a>
+<a href="#plano"><span class="n">✓</span><span class="t">Plano e decisões</span><span class="d">As 12 fases, as decisões e a referência</span></a>
+
+</nav>
+<div class="side-ft"><a class="btn pri" href="#demo">▶ Abrir o modo demonstração</a><p>Tecla <b>M</b> abre e fecha este menu</p></div>
+</aside>
+<button class="fab" id="fab" aria-controls="side" aria-expanded="false">☰ Menu</button>
+<div class="scrim" id="scrim"></div>
+<div class="page" data-page="inicio">
+<header class="band top">
+<div class="wrap">
+<div class="hero">
+<div>
+<span class="ver">Storybook v0.8 · plugin do Claude Code</span>
+<h1>Bezalel: do problema à entrega, construindo exatamente conforme o modelo</h1>
+<p class="hint" style="margin-top:12px">Em Êxodo 31, Bezalel é o artesão cheio de sabedoria que construiu o tabernáculo exatamente conforme o modelo recebido. É a ideia do produto: construir conforme a especificação.</p>
+</div>
+<p class="stmt">Para qualquer pessoa que constrói sistemas: projetos pessoais, freelas ou produtos, do zero ou já existentes, em qualquer idioma. Sem método e sem memória, a gente pede, a IA faz, e decisões, regras e pendências se perdem. Esta ferramenta entende por onde começar, monta uma base de conhecimento dividida em módulos, coordena um time de agentes com portões de aprovação e testa cada entrega até tentar quebrá-la. No fim, devolve um relatório da entrega e atualiza o histórico.</p>
+</div>
+<div class="fig" id="map"><svg id="mapsvg" role="img" aria-label="Mapa do fluxo da ferramenta"></svg></div>
+<p class="hint">Clique numa estação para ir ao capítulo.</p>
+</div>
+</header>
+<main>
+<section class="band" id="inicio"><div class="wrap">
+<h2>Por onde começar</h2>
+<p class="lead">O storybook <b>conta e explica</b>: a ideia, as teorias por trás, como cada parte funciona e o plano. Para <b>fazer</b> (instalar, usar, responder nos portões, fechar uma demanda), use o <a href="../playbook.html">playbook</a>. Comece pela <b>Demonstração</b> para ver uma sessão real, ou por <b>Conceitos</b>.</p>
+<div><p class="chap-g">Comece aqui</p><div class="chap"><a href="../playbook.html"><span class="n">☰</span><b>Playbook: instalar e usar</b><span class="d">O passo a passo para fazer</span></a><a href="#demonstracao"><span class="n">▶</span><b>Demonstração</b><span class="d">Uma sessão real, do init ao fechamento</span></a></div><p class="chap-g">Entenda a ideia</p><div class="chap"><a href="#conceitos"><span class="n">∑</span><b>Conceitos</b><span class="d">SDD, SDLC e as teorias por trás de cada peça</span></a><a href="#simulacao"><span class="n">▶</span><b>Simulação</b><span class="d">Uma demanda inteira, agente por agente</span></a><a href="#principios"><span class="n">5</span><b>Princípios e idioma</b><span class="d">As cinco regras e a regra do idioma</span></a></div><p class="chap-g">O fluxo, passo a passo</p><div class="chap"><a href="#triagem"><span class="n">1</span><b>Triagem</b><span class="d">/bezalel:init: projeto novo ou existente</span></a><a href="#base"><span class="n">2</span><b>Base de conhecimento</b><span class="d">/bezalel:ingest: documento grande vira chunks</span></a><a href="#modulos"><span class="n">3</span><b>Módulos</b><span class="d">PRD (o que deveria ser) e status (como está)</span></a><a href="#agentes"><span class="n">4</span><b>Agentes</b><span class="d">Os 8 agentes: o que fazem e o que não fazem</span></a><a href="#evals"><span class="n">5</span><b>Evals</b><span class="d">Depois de pronta, a IA tenta quebrar a entrega</span></a><a href="#entrega"><span class="n">6</span><b>Entrega</b><span class="d">O delivery.md que fecha cada demanda</span></a><a href="#skills"><span class="n">7</span><b>Skills</b><span class="d">Padrões do projeto viram skills, com aprovação</span></a></div><p class="chap-g">Bastidores</p><div class="chap"><a href="#bastidores"><span class="n">⧉</span><b>Plugin e pastas</b><span class="d">Por que um plugin, e o que fica onde</span></a><a href="#plano"><span class="n">✓</span><b>Plano e decisões</b><span class="d">As 12 fases, as decisões e a referência</span></a>
+<div class="card" style="margin-top:20px"><h3>O que existe hoje</h3><p>As 12 fases estão escritas. Os comandos <code>/bezalel:init</code> (projeto novo ou existente), <code>/bezalel:ingest</code>, <code>/bezalel:demand</code> e <code>/bezalel:done</code>, os 8 agentes e os templates. O plugin é open source (MIT) e se instala pelo GitHub com <code>/plugin install bezalel --marketplace ottosdev/bezalel</code>; veja o <a href="../playbook.html#instalar">guia de instalação</a>.</p></div>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a class="nx" href="#demonstracao"><small>Próxima ›</small><b>Demonstração</b></a></nav>
+</div>
+<div class="page" data-page="demonstracao" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Demonstração</span></div></header>
+<main>
+<section class="band" id="demonstracao-sec"><div class="wrap">
+<h2>Uma sessão real, do começo ao fim</h2>
+<p>Veja uma sessão de verdade, do <code>/bezalel:init</code> ao fechamento da demanda, com a skill que nasceu dela. É o projeto de teste do Bezalel, um controle financeiro de casal. Use <b>▶ Reproduzir</b> para assistir sozinho ou <b>›</b> para avançar no seu ritmo. À direita, cada passo explica o que está acontecendo e mostra os arquivos que surgem.</p>
+<div class="demo" id="demo">
+<div class="demo-bar">
+<button class="btn pri" id="dPlay">▶ Reproduzir</button>
+<button class="btn" id="dPrev" aria-label="Passo anterior">‹</button>
+<button class="btn" id="dNext" aria-label="Próximo passo">›</button>
+<button class="btn" id="dReset">↺ Recomeçar</button>
+<span class="sp"></span>
+<label>Velocidade <select id="dSpeed"><option value="1.6">devagar</option><option value="1" selected>normal</option><option value="0.55">rápida</option></select></label>
+</div>
+<div class="demo-steps" id="dSteps" role="tablist" aria-label="Passos da demonstração"></div>
+<div class="demo-main">
+<div class="term"><div class="term-top"><i></i><i></i><i></i><span>~/finance-test-bezalel · claude --plugin-dir ../bezalel</span></div><div class="term-log" id="dLog" aria-live="polite"></div></div>
+<div class="demo-side">
+<div class="explain"><span class="who" id="dWho"></span><h3 id="dTitle"></h3><p id="dText"></p><div class="tipbox" id="dTip"></div></div>
+<div class="tree"><h4>Arquivos no projeto</h4><ul id="dTree"></ul></div>
+</div>
+</div>
+<div class="demo-note">Os comandos, as perguntas e os números vêm das execuções de teste no <code>finance-test-bezalel</code>, com as falas resumidas. Só aparece o que já existe no plugin.</div>
+</div>
+<p class="out">Quer fazer igual no seu projeto? O passo a passo, da instalação ao checklist de fechamento, está no <a href="../playbook.html">playbook</a>.</p>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#inicio"><small>‹ Anterior</small><b>Início</b></a><a class="nx" href="#conceitos"><small>Próxima ›</small><b>Conceitos</b></a></nav>
+</div>
+<div class="page" data-page="conceitos" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Conceitos</span></div></header>
+<main>
+<section class="band" id="conceitos"><div class="wrap">
+<h2>Os conceitos por trás dos panos</h2>
+<p class="lead">O Bezalel não inventou quase nada: ele junta ideias antigas e testadas da engenharia de software e as adapta para trabalhar com IA. Conhecer essas ideias ajuda a usar o plugin, a discordar dele com bons argumentos e a crescer na carreira.</p>
+<div class="concept-nav">
+<a href="#sdd">SDD</a><a href="#sdlc">SDLC</a><a href="#mapa-sdlc">SDLC × Bezalel</a><a href="#pecas">Cada peça, cada teoria</a><a href="#estudar">Para estudar</a>
+</div>
+</div></section>
+
+<section class="band" id="sdd"><div class="wrap">
+<h2>SDD · Spec-Driven Development</h2>
+<p class="lead">Desenvolvimento guiado por especificação: primeiro se escreve, de forma verificável, <b>o que</b> o sistema deve fazer; o código vem depois e é julgado contra esse texto.</p>
+<div class="grid2">
+<div class="card"><h3>A ideia em uma frase</h3><p>A spec é a fonte da verdade. O código é uma consequência dela, e os testes provam que a consequência está certa.</p><p class="out">Sem spec, o critério de "pronto" mora na cabeça de alguém. Com spec, ele está escrito e pode ser conferido por qualquer pessoa, ou por qualquer agente.</p></div>
+<div class="card"><h3>Por que importa tanto com IA</h3><ul>
+<li>Um modelo de linguagem preenche lacunas com o que parece plausível. Sem spec, ele <b>inventa</b> regras.</li>
+<li>A spec vira o contrato entre você e os agentes: o que não está lá vira pergunta, não palpite.</li>
+<li>Ela torna o trabalho repetível: outra sessão, outro agente ou outra pessoa chegam ao mesmo resultado.</li></ul></div>
+</div>
+<h3 style="margin-top:24px">O ciclo do SDD</h3>
+<div class="loop"><span>Intenção</span><em>→</em><span>Spec verificável</span><em>→</em><span>Plano</span><em>→</em><span>Tarefas</span><em>→</em><span>Código</span><em>→</em><span>Verificação contra a spec</span></div>
+<div class="grid3" style="margin-top:20px">
+<div class="card"><h3>Spec boa</h3>Escopo e fora de escopo, regras com origem, critérios de aceite com valores concretos, mensagens literais.</div>
+<div class="card"><h3>Spec ruim</h3>"O sistema deve validar o valor." Validar como? Qual mensagem? E se for zero?</div>
+<div class="card"><h3>No Bezalel</h3><code>spec.md</code> escrito pelo analyst, aprovado por você no portão, usado pelo qa e pelo evaluator como <b>oráculo</b>: o certo é o que a spec diz, não o que o código faz.</div>
+</div>
+<p class="out">Parentes próximos: <b>BDD</b> (Behavior-Driven Development, os critérios em Dado/Quando/Então), <b>ATDD</b> (Acceptance Test-Driven Development, o teste de aceite escrito antes) e <b>Specification by Example</b> (exemplos concretos no lugar de frases vagas).</p>
+</div></section>
+
+<section class="band" id="sdlc"><div class="wrap">
+<h2>SDLC · Software Development Life Cycle</h2>
+<p class="lead">O ciclo de vida do desenvolvimento de software: as etapas pelas quais todo sistema passa, da ideia até a manutenção. Os nomes variam entre autores; as etapas, quase nunca.</p>
+<ol class="sdlc">
+<li><b>Planejamento</b><span>Por que construir, para quem, com quais limites de prazo, custo e tecnologia.</span></li>
+<li><b>Requisitos</b><span>O que o sistema deve fazer (funcionais) e com que qualidade (não funcionais: segurança, desempenho).</span></li>
+<li><b>Design</b><span>Como: arquitetura, dados, telas, decisões técnicas.</span></li>
+<li><b>Implementação</b><span>Escrever o código.</span></li>
+<li><b>Testes e verificação</b><span>Provar que o código faz o que os requisitos pedem, e só isso.</span></li>
+<li><b>Implantação</b><span>Colocar no ar para quem vai usar.</span></li>
+<li><b>Manutenção</b><span>Corrigir, evoluir e manter a documentação viva.</span></li>
+</ol>
+<div class="grid2" style="margin-top:20px">
+<div class="card"><h3>Cascata (waterfall)</h3><p>Cada etapa termina antes da próxima, uma vez só, para o sistema inteiro. Previsível, mas descobre os erros tarde.</p></div>
+<div class="card"><h3>Iterativo e ágil</h3><p>O ciclo inteiro roda muitas vezes, em fatias pequenas. Cada fatia é planejada, construída, testada e entregue. Erros aparecem cedo.</p><p class="out">O Bezalel é iterativo: <b>cada demanda é uma volta completa do ciclo</b>, numa fatia pequena.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="mapa-sdlc"><div class="wrap">
+<h2>O SDLC dentro do Bezalel</h2>
+<p class="lead">Cada etapa do ciclo tem um comando, um agente e um arquivo. Os portões ficam exatamente nas passagens em que um erro custa mais caro para desfazer depois.</p>
+<div class="tw"><table class="map">
+<thead><tr><th>Etapa do SDLC</th><th>No Bezalel</th><th>Quem</th><th>Arquivo</th><th>Portão</th></tr></thead>
+<tbody>
+<tr><td>Planejamento</td><td><code>/bezalel:init</code></td><td>o comando, com você</td><td><code>context.md</code>, <code>stack.md</code></td><td>✓</td></tr>
+<tr><td>Requisitos (do produto)</td><td><code>/bezalel:ingest</code> e demandas de conhecimento</td><td>analyst</td><td>chunks, <code>prd.md</code></td><td>✓</td></tr>
+<tr><td>Requisitos (da demanda)</td><td><code>/bezalel:demand</code>, passos 2 a 5</td><td>orchestrator, analyst</td><td><code>request.md</code>, <code>spec.md</code></td><td>✓</td></tr>
+<tr><td>Design</td><td>passos 6 e 7</td><td>architect</td><td><code>prototype/</code>, <code>plan.md</code>, <code>decisions/</code></td><td>✓ ✓</td></tr>
+<tr><td>Implementação</td><td>passo 8</td><td>developer</td><td>código, handoffs</td><td></td></tr>
+<tr><td>Testes</td><td>passo 8</td><td>qa</td><td>testes</td><td></td></tr>
+<tr><td>Verificação adversarial</td><td><code>/bezalel:done</code></td><td>evaluator, security, reviewer</td><td><code>evals.md</code>, handoffs</td><td></td></tr>
+<tr><td>Liberação e documentação</td><td><code>/bezalel:done</code>, portão</td><td>evaluator, com você</td><td><code>delivery.md</code>, <code>status.md</code></td><td>✓</td></tr>
+<tr><td>Implantação</td><td>ainda fora do Bezalel</td><td>você</td><td><code>stack.md</code> (comandos)</td><td></td></tr>
+<tr><td>Manutenção</td><td>novas demandas, projeto existente</td><td>todos</td><td><code>as-is.md</code>, <code>status.md</code></td><td></td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="pecas"><div class="wrap">
+<h2>Cada peça, cada teoria</h2>
+<p class="lead">Clique numa peça do Bezalel para ver a ideia da engenharia de software que está por trás dela.</p>
+<div class="roles">
+<div class="rlist" id="clist"></div>
+<div class="card" aria-live="polite">
+<div class="who" id="cPiece"></div>
+<h3 id="cName"></h3>
+<div class="rq"><span>A ideia</span><div id="cIdea"></div></div>
+<div class="rq"><span>No Bezalel</span><div id="cHere"></div></div>
+<div class="rq"><span>Para ler</span><div id="cRead"></div></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="estudar"><div class="wrap">
+<h2>Para estudar e evoluir com IA</h2>
+<p class="lead">Uma trilha em ordem: cada passo usa o anterior. A IA escreve cada vez mais código; o que diferencia quem trabalha com ela é saber dizer <b>o que</b> construir, <b>como provar</b> que ficou certo e <b>como dar à IA o contexto certo</b>.</p>
+<ol class="trail">
+<li><b>Requisitos e specs</b><span>Escrever critérios de aceite concretos. Leia <i>Specification by Example</i> (Gojko Adzic) e pratique Dado/Quando/Então.</span></li>
+<li><b>Testes</b><span>Pirâmide de testes, TDD e o que torna um teste confiável. Leia <i>Test-Driven Development: By Example</i> (Kent Beck).</span></li>
+<li><b>Domínio e módulos</b><span>Dividir um sistema em partes coesas, com a linguagem do negócio. Leia <i>Learning Domain-Driven Design</i> (Vlad Khononov) antes do clássico de Eric Evans.</span></li>
+<li><b>Arquitetura e decisões</b><span>Trade-offs e como registrá-los. Leia <i>Fundamentals of Software Architecture</i> (Mark Richards e Neal Ford) e o texto de Michael Nygard sobre ADRs.</span></li>
+<li><b>Como os modelos funcionam</b><span>Tokens, janela de contexto, por que modelos alucinam, RAG. Os guias de engenharia de prompt e de agentes da Anthropic (como "Building effective agents") são um bom começo.</span></li>
+<li><b>Evals</b><span>Medir se uma IA, ou um sistema feito com ela, faz o que deveria: casos de teste, conjuntos adversariais, critérios de avaliação.</span></li>
+<li><b>Segurança</b><span>OWASP Top 10 para aplicações e o OWASP Top 10 para aplicações com LLM (prompt injection, vazamento de dados).</span></li>
+<li><b>Código existente</b><span>Mudar sem quebrar. Leia <i>Working Effectively with Legacy Code</i> (Michael Feathers).</span></li>
+<li><b>Entrega contínua</b><span>Lotes pequenos, automação e métricas de entrega. Leia <i>Accelerate</i> (Forsgren, Humble e Kim).</span></li>
+</ol>
+<p class="out">Um jeito de estudar junto com o projeto: a cada demanda, abra o arquivo que o Bezalel gerou (spec, plano, evals, delivery) e procure nele a teoria desta página. Ver a ideia aplicada num caso seu fixa mais do que qualquer leitura.</p>
+</div></section>
+
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#demonstracao"><small>‹ Anterior</small><b>Demonstração</b></a><a class="nx" href="#simulacao"><small>Próxima ›</small><b>Simulação</b></a></nav>
+</div>
+<div class="page" data-page="simulacao" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Simulação</span></div></header>
+<main>
+<section class="band" id="simulacao"><div class="wrap">
+<h2>Uma demanda atravessando o fluxo inteiro</h2>
+<p class="lead">Acompanhe passo a passo o que cada agente lê, que arquivo ele escreve e qual veredito sai dali.</p>
+<div class="sim">
+<div class="simbar">
+<button class="btn pri" id="play">▶ Reproduzir</button>
+<button class="btn" id="prev" aria-label="Passo anterior">‹</button>
+<button class="btn" id="next" aria-label="Próximo passo">›</button>
+<div class="ask"><small>Pedido digitado</small>/bezalel:demand Emitir pagamento com desconto para pagamento antecipado. Não mudar o cálculo atual de juros.</div>
+</div>
+<div class="track" id="track"></div>
+<div class="detail" aria-live="polite">
+<div><div class="who" id="sWho"></div><h3 id="sTitle"></h3><p id="sText"></p></div>
+<div><span class="who">Arquivos</span><div class="files" id="sFiles"></div><span class="vd" id="sVd"></span></div>
+</div>
+</div>
+<p class="out">Exemplo ilustrativo: o módulo, os números e os achados são fictícios.</p>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#conceitos"><small>‹ Anterior</small><b>Conceitos</b></a><a class="nx" href="#principios"><small>Próxima ›</small><b>Princípios e idioma</b></a></nav>
+</div>
+<div class="page" data-page="principios" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Princípios e idioma</span></div></header>
+<main>
+<section class="band" id="principios"><div class="wrap">
+<h2>Cinco regras que nenhum agente quebra</h2>
+<p class="lead">Elas existem para evitar o vibe coding: cada regra corta uma forma de a IA sair do trilho.</p>
+<ol class="prin">
+<li><b>Nada sem base</b>Toda afirmação é marcada como <i>confirmed</i>, <i>inferred</i> ou <i>gap</i>. O que é lacuna vira pergunta, nunca invenção.</li>
+<li><b>Você aprova os portões</b>Spec, protótipo e plano só avançam com o seu ok.</li>
+<li><b>Pouco contexto, bem escolhido</b>O agente lê primeiro o índice, depois o módulo e só então o chunk de que precisa. Entre agentes circulam handoffs curtos.</li>
+<li><b>Toda demanda atualiza a base</b>O <code>/bezalel:done</code> só fecha a demanda depois de atualizar o <code>status.md</code> e registrar as decisões.</li>
+<li><b>Skill é proposta, nunca imposta</b>A ferramenta sugere, você aprova, e só então a skill passa a valer.</li>
+</ol>
+<div class="tags" aria-label="Vereditos possíveis"><span class="vd ok">approved</span><span class="vd warn">warning</span><span class="vd bad">blocked</span><span class="vd gate">gate: você decide</span></div>
+</div></section>
+<section class="band" id="idioma"><div class="wrap">
+<h2>Estrutura fixa em inglês, documentos no idioma de quem usa</h2>
+<p class="lead">A estrutura é igual para todo mundo. O idioma da conversa e dos documentos é escolhido no <code>/bezalel:init</code>. Assim a mesma ferramenta serve para quem trabalha em qualquer idioma.</p>
+<table class="stack">
+<thead><tr><th>O quê</th><th>Idioma</th><th>Por quê</th></tr></thead>
+<tbody>
+<tr><td>Pastas, arquivos, comandos</td><td>Inglês, kebab-case</td><td>Padrão estável, igual em todo projeto</td></tr>
+<tr><td>Instruções dos agentes, skills, templates</td><td>Inglês</td><td>A IA segue as instruções com mais precisão</td></tr>
+<tr><td>Chaves de frontmatter e vereditos</td><td>Inglês</td><td>Fáceis de verificar por script e por eval</td></tr>
+<tr><td>Documentação do cliente (chunks)</td><td>Idioma original</td><td>Traduzir regra de negócio pode mudar o sentido</td></tr>
+<tr><td>Spec, plano, PRD, relatório</td><td>Escolhido no <code>/bezalel:init</code></td><td>Quem lê é o usuário e o cliente dele</td></tr>
+<tr><td>Conversa</td><td>Escolhido no <code>/bezalel:init</code></td><td>Por padrão, o idioma em que o usuário escreve</td></tr>
+</tbody></table>
+<div class="grid2" style="margin-top:20px">
+<pre>## bezalel/context.md
+language:
+  conversation: pt-BR
+  documents: pt-BR      # spec, plan, prd, delivery
+  sources: keep-original</pre>
+<p class="out">Os agentes leem esse bloco antes de qualquer tarefa. As instruções deles dizem, em inglês: "write documents in <code>language.documents</code>, reply in <code>language.conversation</code>". Para mudar de idioma depois, basta editar uma linha.</p>
+</div>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#simulacao"><small>‹ Anterior</small><b>Simulação</b></a><a class="nx" href="#triagem"><small>Próxima ›</small><b>Triagem</b></a></nav>
+</div>
+<div class="page" data-page="triagem" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Triagem</span></div></header>
+<main>
+<section class="band" id="triagem"><div class="wrap">
+<h2>1 · Triagem: <code>/bezalel:init</code> descobre por onde começar</h2>
+<p class="lead">A primeira pergunta é sempre a mesma: o projeto é novo ou já existe? Daí o caminho se divide e depois volta a se juntar na base de conhecimento.</p>
+<div class="tog" role="group" aria-label="Tipo de projeto">
+<button id="bNovo" aria-pressed="true">Projeto novo</button>
+<button id="bExist" aria-pressed="false">Projeto existente</button>
+</div>
+<div id="pNovo" class="grid2">
+<div class="card"><h3>O que a ferramenta pergunta</h3><ol>
+<li>Em qual idioma ficam as specs, planos, relatórios e PRDs?</li>
+<li>O que é o sistema, em uma frase, e para quem?</li>
+<li>Qual linguagem e framework? Ou "me sugira".</li>
+<li>Alguma tecnologia obrigatória ou proibida (banco, autenticação, hospedagem)?</li>
+<li>Já existe um padrão de layout ou design system?</li>
+<li>Tem documentação? Se tiver, ela entra pelo <code>/bezalel:ingest</code>.</li>
+<li>Quais módulos você já enxerga?</li></ol></div>
+<div class="card"><h3>O que ela devolve</h3><ul>
+<li><code>bezalel/context.md</code>: modo, objetivo e público</li>
+<li><code>bezalel/stack.md</code>: tecnologias e o motivo de cada uma</li>
+<li><code>bezalel/knowledge/index.md</code>: módulos iniciais, que você aprova</li>
+<li><code>CLAUDE.md</code>: uma linha que aponta para <code>bezalel/context.md</code></li></ul>
+<p class="out"><b>Portão:</b> você confirma o contexto antes de seguir.</p></div>
+</div>
+<div id="pExist" class="grid2" hidden>
+<div class="card"><h3>O que a ferramenta faz</h3><ol>
+<li>Vê que já há código e pergunta: projeto novo ou existente?</li>
+<li>Lê, sem rodar nada: manifestos (<code>package.json</code>, <code>docker-compose.yml</code>), README, a árvore de pastas, rotas, schema, ações e testes.</li>
+<li>Agrupa o que encontrou em módulos, cada um com os seus arquivos.</li>
+<li>Faz as mesmas perguntas do projeto novo, mas mostrando antes o que achou: objetivo pelo README, stack pelos manifestos, módulos pelo código.</li>
+<li>Pergunta só o que o código não diz, como a hospedagem.</li></ol></div>
+<div class="card"><h3>O que ela devolve</h3><ul>
+<li><code>bezalel/context.md</code> com <code>mode: existing</code></li>
+<li><code>bezalel/stack.md</code>: tudo <code>[confirmed]</code> com o arquivo de origem</li>
+<li><code>modules/*/as-is.md</code>: o que o código faz hoje, com arquivo e linha</li>
+<li><code>modules/*/status.md</code>: <code>in-progress</code> onde há código, com as dúvidas</li></ul>
+<p class="out"><b>Portão:</b> você valida o mapa de módulos e o AS-IS. Testado numa cópia do finance-test: 6 módulos, 2 com código, nenhum arquivo de código alterado.</p></div>
+</div>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#principios"><small>‹ Anterior</small><b>Princípios e idioma</b></a><a class="nx" href="#base"><small>Próxima ›</small><b>Base de conhecimento</b></a></nav>
+</div>
+<div class="page" data-page="base" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Base de conhecimento</span></div></header>
+<main>
+<section class="band" id="base"><div class="wrap">
+<h2>2 · Base de conhecimento: <code>/bezalel:ingest</code> transforma documento grande em chunks</h2>
+<div class="grid2">
+<div>
+<p>O problema não é só o tamanho, é misturar assuntos. Com 200 páginas no contexto, o modelo perde o que está no meio e preenche as lacunas inventando. Por isso o corte segue o assunto, e o tamanho entra só como limite.</p>
+<ol>
+<li>Converte para Markdown (PDF, Word, HTML) e guarda em <code>bezalel/knowledge/sources/</code>.</li>
+<li>Corta pelas fronteiras de assunto: capítulo, caso de uso, regra.</li>
+<li>Se ainda ficar grande, corta por tamanho (cerca de 2 a 4 mil tokens), sem partir uma tabela ou regra ao meio.</li>
+<li>Cada chunk ganha um frontmatter: <code>id</code>, <code>module</code>, <code>source</code>, <code>pages</code>, <code>summary</code>.</li>
+<li>O <code>index.md</code> do módulo lista os chunks, e o agente lê o índice primeiro.</li>
+<li>O original fica guardado, intacto, para conferência.</li>
+</ol>
+<p class="out">Os índices são catálogos em texto. RAG com embeddings só entra se um dia o índice não der mais conta.</p>
+</div>
+<div>
+<div class="chunk">
+<div class="bigdoc"><i></i><i style="width:80%"></i><i></i><i style="width:65%"></i><i></i><i style="width:90%"></i><i></i><i style="width:70%"></i><span>manual-sistema.pdf · 180 págs.</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="pieces">
+<div class="piece"><b>pay-001</b> · Regras de cálculo</div>
+<div class="piece"><b>pay-002</b> · Caso de uso: emitir pagamento</div>
+<div class="piece"><b>pay-003</b> · Validações e mensagens</div>
+<div class="piece"><b>usr-001</b> · Perfis e permissões</div>
+</div>
+</div>
+<pre>---
+id: pay-002
+module: payments
+source: manual-sistema.pdf
+pages: 41-47
+summary: fluxo de emissão, do pedido à confirmação
+---
+## Caso de uso: emitir pagamento
+...</pre>
+</div>
+</div>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#triagem"><small>‹ Anterior</small><b>Triagem</b></a><a class="nx" href="#modulos"><small>Próxima ›</small><b>Módulos</b></a></nav>
+</div>
+<div class="page" data-page="modulos" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Módulos</span></div></header>
+<main>
+<section class="band" id="modulos"><div class="wrap">
+<h2>3 · Cada módulo tem dois arquivos: o que deveria ser e como está</h2>
+<div class="grid2">
+<div class="card"><h3><code>prd.md</code>: o que deveria ser</h3><ul>
+<li>Objetivo e usuários</li><li>Requisitos e regras de negócio, cada um com o id do chunk de origem</li><li>Telas e o padrão de layout</li><li>Critérios de aceite</li><li>Fora de escopo</li></ul></div>
+<div class="card risk"><h3><code>status.md</code>: como está</h3><ul>
+<li><code>state</code>: not-started, in-progress ou stable</li><li>O que já funciona</li><li>Pendências abertas</li><li>Vulnerabilidades e pontos frágeis</li><li>O que dá e o que não dá para fazer, e por quê</li><li>Última demanda que mexeu no módulo</li></ul></div>
+</div>
+<p class="out" style="margin-top:16px">É o <code>status.md</code> que responde "abri o projeto depois de 3 meses: onde parei?".</p>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#base"><small>‹ Anterior</small><b>Base de conhecimento</b></a><a class="nx" href="#agentes"><small>Próxima ›</small><b>Agentes</b></a></nav>
+</div>
+<div class="page" data-page="agentes" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Agentes</span></div></header>
+<main>
+<section class="band" id="agentes"><div class="wrap">
+<h2>4 · Time de agentes: cada um com uma lente, um arquivo de saída e um exemplo de pedido</h2>
+<p class="lead">São 8 agentes com nomes de função, não de personagem. O nome já diz para a IA o que o agente faz.</p>
+<div class="roles">
+<div class="rlist" id="rlist"></div>
+<div class="card" aria-live="polite">
+<div class="who" id="rFile"></div>
+<h3 id="rName"></h3>
+<div class="rq"><span>Faz</span><div id="rDo"></div></div>
+<div class="rq"><span>Lê</span><div id="rRead"></div></div>
+<div class="rq"><span>Escreve</span><div id="rWrite"></div></div>
+<div class="rq"><span>Não faz</span><div id="rNot"></div></div>
+<div class="example" id="rAsk"></div>
+</div>
+</div>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#modulos"><small>‹ Anterior</small><b>Módulos</b></a><a class="nx" href="#evals"><small>Próxima ›</small><b>Evals</b></a></nav>
+</div>
+<div class="page" data-page="evals" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Evals</span></div></header>
+<main>
+<section class="band" id="evals"><div class="wrap">
+<h2>5 · Evals: depois de pronta, a IA tenta quebrar a entrega</h2>
+<p class="lead">O <code>/bezalel:done</code> chama o evaluator. Cada regra, limite e critério da spec vira ataque, e cada ataque é provado em dois lugares: no servidor, chamando a ação direto, e na tela, com o app rodando.</p>
+<div class="grid3">
+<div class="card"><h3>Valores</h3>Negativo, zero, o limite, acima do limite, mal formado (<code>1.23,45</code>, letras).</div>
+<div class="card"><h3>Datas</h3>Impossíveis (31/02), fora do intervalo permitido, formato errado.</div>
+<div class="card"><h3>Campos</h3>Vazios, só espaços, texto acima do tamanho máximo.</div>
+<div class="card risk"><h3>Fluxo</h3>Duplicados, duplo clique, dois envios ao mesmo tempo, recarregar ou voltar no meio.</div>
+</div>
+<div class="loop" aria-label="Ciclo de correção">
+<span>Entrega pronta</span><em>→</em><span>Evals rodam</span><em>→</em><span class="bad">Caso escapou</span><em>→</em><span>developer corrige, qa prova</span><em>→</em><span>Roda de novo</span>
+</div>
+<p class="out">Cada caso que escapa recebe uma causa: <b>code</b> (o app não faz o que a spec diz), <b>test</b> (falta um teste) ou <b>spec</b> (a spec não responde, e vira pergunta). Depois de 3 rodadas sem passar, o Bezalel para e você decide. No teste real, 31 de 32 casos foram barrados na primeira rodada; o que escapou (dois envios iguais no mesmo instante gravavam os dois) foi corrigido e barrado na segunda.</p>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#agentes"><small>‹ Anterior</small><b>Agentes</b></a><a class="nx" href="#entrega"><small>Próxima ›</small><b>Entrega</b></a></nav>
+</div>
+<div class="page" data-page="entrega" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Entrega</span></div></header>
+<main>
+<section class="band" id="relatorio"><div class="wrap">
+<h2>6 · Entrega: o <code>delivery.md</code> de cada demanda</h2>
+<p class="lead">Escrito pelo evaluator e lido por você no portão de fechamento. Primeiro em palavras simples, depois os ids.</p>
+<div class="grid3">
+<div class="card"><h3>Em resumo</h3>O que você consegue fazer agora que antes não conseguia.</div>
+<div class="card"><h3>Entregue</h3>Cada requisito do PRD que a demanda tocou: <code>done</code> ou <code>partial</code>, com a prova.</div>
+<div class="card"><h3>Testes, evals e segurança</h3>Contagens tiradas de comandos executados, casos barrados e achados por severidade.</div>
+<div class="card"><h3>Como rodar</h3>Os comandos, na ordem.</div>
+<div class="card risk"><h3>Pendências e riscos</h3>O que você aceitou e para onde vai cada item.</div>
+<div class="card"><h3>Mudanças no conhecimento</h3>A lista exata, arquivo por arquivo. Só é aplicada com o seu OK.</div>
+</div>
+<p class="out">Por que não <code>report.md</code>? O Claude Code impede subagentes de gravar arquivos com nome de relatório, então o arquivo se chama <code>delivery.md</code>.</p>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#evals"><small>‹ Anterior</small><b>Evals</b></a><a class="nx" href="#skills"><small>Próxima ›</small><b>Skills</b></a></nav>
+</div>
+<div class="page" data-page="skills" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Skills</span></div></header>
+<main>
+<section class="band" id="skills"><div class="wrap">
+<h2>7 · Skills que nascem do projeto</h2>
+<div class="grid2">
+<div>
+<p>Depois de fechar uma demanda, o orchestrator procura o que se repetiu em pelo menos duas demandas fechadas: os mesmos passos, a mesma pergunta, a mesma correção. Cada padrão vira uma proposta em <code>bezalel/skills-proposed/</code>. Só com o seu OK a skill vai para <code>.claude/skills/</code>, onde o Claude Code já a carrega sozinho. Uma proposta recusada não volta.</p>
+<div class="loop"><span>2 demandas fechadas</span><em>→</em><span>Detecta padrão</span><em>→</em><span>Propõe</span><em>→</em><span>Você aprova</span><em>→</em><span><code>.claude/skills/</code></span></div>
+</div>
+<div class="card"><h3>As propostas do projeto de teste</h3><ul>
+<li><code>e2e-isolated-runs</code>: subir o app de teste numa pasta e numa porta próprias, sem tocar no seu <code>next dev</code>, e testes que não quebram quando o mês vira. <b>Aprovada.</b></li>
+<li><code>layered-feature-slice</code>: a mesma ordem de tarefas nos dois planos. <b>Recusada.</b></li></ul></div>
+</div>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#entrega"><small>‹ Anterior</small><b>Entrega</b></a><a class="nx" href="#bastidores"><small>Próxima ›</small><b>Plugin e pastas</b></a></nav>
+</div>
+<div class="page" data-page="bastidores" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Plugin e pastas</span></div></header>
+<main>
+<section class="band" id="formato"><div class="wrap">
+<h2>Plugin, não MCP</h2>
+<div class="grid2">
+<div>
+<p><b>O Bezalel é um plugin do Claude Code.</b> Ele é feito de instruções: comandos, agentes, skills, templates e regras. Isso é exatamente o que um plugin empacota. Com um comando, qualquer pessoa instala, e os comandos já saem com o nome dele: <code>/bezalel:init</code>.</p>
+<p>Um MCP serve para outra coisa: conectar o Claude a um sistema externo (banco, API, serviço) por meio de ferramentas. O Bezalel não precisa disso para funcionar.</p>
+<p class="out">Se um dia a base de conhecimento ficar grande demais para os índices, um MCP de busca pode entrar <b>dentro</b> do plugin. Fica como opção para depois do MVP.</p>
+</div>
+<table class="stack">
+<thead><tr><th></th><th>Plugin</th><th>MCP</th></tr></thead>
+<tbody>
+<tr><td>O que é</td><td>Pacote de comandos, agentes, skills e regras</td><td>Servidor que expõe ferramentas</td></tr>
+<tr><td>Serve para</td><td>Ensinar um processo ao Claude</td><td>Dar acesso a dados ou sistemas externos</td></tr>
+<tr><td>Exige código rodando</td><td>Não, é Markdown</td><td>Sim, um servidor</td></tr>
+<tr><td>Para o Bezalel</td><td>✓ É o formato</td><td>Opcional, depois</td></tr>
+</tbody></table>
+</div>
+</div></section>
+<section class="band" id="pastas"><div class="wrap">
+<h2>Duas estruturas: o plugin e o projeto de quem usa</h2>
+<p class="lead">O plugin traz o processo e nunca guarda dados de projeto. Cada projeto fica na sua própria pasta, e tudo o que o Bezalel gera vai para uma única pasta <code>bezalel/</code> dentro dele, separada do código e versionada no git do projeto.</p>
+<div class="grid2">
+<div><h3>O plugin: repositório <code>bezalel</code> (a ferramenta)</h3>
+<div class="codebox"><button class="copy" data-copy="treeP">Copiar</button><pre id="treeP">bezalel/
+├── .claude-plugin/
+│   └── plugin.json        manifest
+├── commands/
+│   ├── init.md
+│   ├── ingest.md
+│   ├── demand.md
+│   └── done.md
+├── agents/
+│   ├── orchestrator.md
+│   ├── analyst.md
+│   ├── architect.md
+│   ├── developer.md
+│   ├── qa.md
+│   ├── security.md
+│   ├── reviewer.md
+│   └── evaluator.md
+├── skills/
+│   └── bezalel-core/
+│       └── SKILL.md       principles + glossary
+├── templates/             context, prd, status,
+│                          spec, plan, delivery...
+├── README.md
+├── ROADMAP.md             este plano de ação
+└── CHANGELOG.md</pre></div></div>
+<div><h3>O projeto do usuário (pasta própria), depois do <code>/bezalel:init</code></h3>
+<div class="codebox"><button class="copy" data-copy="treeU">Copiar</button><pre id="treeU">finance-test/
+├── bezalel/               everything Bezalel writes
+│   ├── context.md         mode, goal, language
+│   ├── stack.md
+│   ├── knowledge/
+│   │   ├── index.md       module map
+│   │   ├── glossary.md
+│   │   ├── sources/       originals as markdown
+│   │   └── modules/
+│   │       └── transactions/
+│   │           ├── index.md   chunk list
+│   │           ├── prd.md     what it should be
+│   │           ├── status.md  what it is now
+│   │           └── chunks/
+│   ├── work/
+│   │   └── 0001-add-transaction/
+│   │       ├── request.md  spec.md  plan.md
+│   │       ├── prototype/  handoffs/
+│   │       └── evals.md  delivery.md
+│   ├── decisions/
+│   └── skills-proposed/   waiting for approval
+├── .claude/skills/        approved skills
+├── CLAUDE.md              points to bezalel/context.md
+└── src/                   your code, untouched</pre></div></div>
+</div>
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#skills"><small>‹ Anterior</small><b>Skills</b></a><a class="nx" href="#plano"><small>Próxima ›</small><b>Plano e decisões</b></a></nav>
+</div>
+<div class="page" data-page="plano" hidden>
+<header class="ptop"><div class="wrap"><a href="#inicio">Bezalel · Storybook</a><span>›</span><span style="color:#fff;font-weight:600">Plano e decisões</span></div></header>
+<main>
+<section class="band" id="plano"><div class="wrap">
+<h2>Plano de ação: 12 fases, um arquivo por vez</h2>
+<p class="lead">As fases 0 a 7 formam o MVP. Cada fase só começa quando a anterior estiver aprovada e testada no projeto de teste (o controle financeiro).</p>
+<div class="grid2" style="margin-bottom:24px">
+<div class="card"><h3>Como cada arquivo nasce</h3><ol>
+<li>O Claude propõe um arquivo: caminho, para que serve e tamanho aproximado.</li>
+<li>Você aprova a proposta antes de qualquer linha ser escrita.</li>
+<li>Ele escreve só aquele arquivo, com até cerca de 150 linhas, e mostra completo.</li>
+<li>Você revisa: aprova, pede ajuste ou descarta.</li>
+<li>O arquivo aprovado entra no <code>CHANGELOG.md</code>, e só então vem o próximo.</li></ol></div>
+<div class="card"><h3>Onde o plano vive</h3><p>A versão oficial do plano é o <code>ROADMAP.md</code> dentro do repositório: o Claude Code lê esse arquivo e marca o que ficou pronto. Esta página é a visão para discutir e mostrar.</p><p class="out">Você trabalha no repositório e consulta esta página quando quiser enxergar o todo.</p></div>
+</div>
+<div class="phases" id="phases"></div>
+<p class="out" style="margin-top:16px">Ficam para depois: evals dos próprios agentes (a spec ficou completa? o plano cobriu a spec?) e um MCP de busca, só se os índices em texto deixarem de dar conta de bases grandes.</p>
+</div></section>
+<section class="band" id="decisoes"><div class="wrap">
+<h2>Decisões</h2>
+<p class="lead">Vamos fechar uma de cada vez. Na coluna "Sugestão", o que está decidido aparece com ✓.</p>
+<table class="stack">
+<thead><tr><th>Tema</th><th>Pergunta</th><th>Sugestão</th></tr></thead>
+<tbody id="decTb"></tbody>
+</table>
+</div></section>
+<section class="band" id="referencia"><div class="wrap">
+<h2>O que aproveitamos do exemplo de referência, e o que não</h2>
+<div class="grid2">
+<div class="card"><h3>Entra</h3><ul>
+<li>Simulação de uma demanda real, passo a passo</li>
+<li>Vereditos padronizados: approved, warning, blocked</li>
+<li>Handoffs curtos entre agentes (300 a 500 tokens)</li>
+<li>Evidência marcada como confirmed, inferred ou gap</li>
+<li>Comando separado para conhecer um projeto existente</li>
+<li>Para cada agente: o que usar, por quê e um exemplo de pedido</li>
+<li>Seção honesta sobre o que existe e o que ainda não existe</li></ul></div>
+<div class="card risk"><h3>Fica de fora</h3><ul>
+<li>12 agentes e 31 comandos logo de saída: é o mesmo excesso que travou o lutt-forge</li>
+<li>Nomes de personagens (Marcus Aurelius, Knuth): nomes de função são mais claros</li>
+<li>Documentar comando ou script que ainda não existe</li>
+<li>Efeitos 3D: bonitos, mas não explicam mais</li></ul></div>
+</div>
+
+</div></section>
+</main>
+<nav class="pager" aria-label="Página anterior e próxima"><a href="#bastidores"><small>‹ Anterior</small><b>Plugin e pastas</b></a></nav>
+</div>
+<footer class="band"><div class="wrap">Storybook v0.8 · 28 nov 2026 · uma página por assunto. O plano oficial é o ROADMAP.md.</div></footer>
+<script>
+/* Storybook do Bezalel: scripts compartilhados por todas as páginas. Cada bloco só roda se a sua parte existir na página. */
+{
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const PAGE_OF={"comousar": "como-usar.html", "simulacao": "simulacao.html", "principios": "principios.html", "idioma": "principios.html", "triagem": "triagem.html", "base": "base.html", "modulos": "modulos.html", "agentes": "agentes.html", "evals": "evals.html", "relatorio": "entrega.html", "skills": "skills.html", "formato": "bastidores.html", "pastas": "bastidores.html", "plano": "plano.html", "decisoes": "plano.html", "referencia": "plano.html"};
+if(document.getElementById('mapsvg')){
+const st=[
+{l:'Ideia',s:'simulacao'},{l:'Triagem',s:'triagem'},{l:'Base',s:'base'},{l:'Módulos',s:'modulos'},
+{l:'Demanda',s:'simulacao'},{l:'Agentes',s:'agentes'},{l:'Evals',s:'evals'},{l:'Entrega',s:'relatorio'},{l:'Histórico',s:'modulos'}];
+const svg=document.getElementById('mapsvg');
+const go=id=>window.sbGo?window.sbGo(id):(location.hash=id);
+const draw=()=>{
+const W=svg.clientWidth,H=svg.clientHeight,n=st.length,lime='#e6f5c8';
+let h='';const pts=[];
+if(W>=760){
+const m=50,y=H*0.5,dx=(W-2*m)/(n-1);
+st.forEach((s,i)=>pts.push([m+i*dx,y]));
+const [x1]=pts[1],[x2]=pts[2],mx=(x1+x2)/2,[x4]=pts[4],[x8]=pts[8];
+h+=`<path d="M${x1},${y} C${x1+dx*.25},${y-62} ${x2-dx*.25},${y-62} ${x2},${y}" fill="none" stroke="${lime}" stroke-width="5" opacity=".75"/>`;
+h+=`<path d="M${x1},${y} C${x1+dx*.25},${y+62} ${x2-dx*.25},${y+62} ${x2},${y}" fill="none" stroke="${lime}" stroke-width="5" opacity=".75"/>`;
+h+=`<text class="sm" x="${mx}" y="${y-58}" text-anchor="middle">novo</text><text class="sm" x="${mx}" y="${y+80}" text-anchor="middle">existente</text>`;
+h+=`<path d="M${x8},${y-12} C${x8},${y-120} ${x4},${y-120} ${x4},${y-12}" fill="none" stroke="#ff6f59" stroke-width="3" stroke-dasharray="7 7"/>`;
+h+=`<text class="sm" x="${(x4+x8)/2}" y="${y-100}" text-anchor="middle">próxima demanda, com a base atualizada</text>`;
+h+=`<line x1="${pts[0][0]}" y1="${y}" x2="${x1}" y2="${y}" stroke="${lime}" stroke-width="7"/><line x1="${x2}" y1="${y}" x2="${x8}" y2="${y}" stroke="${lime}" stroke-width="7"/>`;
+pts.forEach(([x,yy],i)=>{h+=`<g class="st" tabindex="0" role="link" data-s="${st[i].s}"><circle cx="${x}" cy="${yy}" r="11" fill="#fff" stroke="#00463c" stroke-width="4"/><text x="${x}" y="${yy+36}" text-anchor="middle">${st[i].l}</text></g>`});
+h+=`<circle class="tok" r="6" fill="#ff6f59"><animateMotion dur="9s" repeatCount="indefinite" path="M${x2},${y} L${x8},${y}"/></circle>`;
+}else{
+const x=64,t=30,dy=(H-2*t)/(n-1);
+st.forEach((s,i)=>pts.push([x,t+i*dy]));
+const y4=pts[4][1],y8=pts[8][1];
+h+=`<path d="M${x-12},${y8} C${x-52},${y8} ${x-52},${y4} ${x-12},${y4}" fill="none" stroke="#ff6f59" stroke-width="3" stroke-dasharray="7 7"/>`;
+h+=`<line x1="${x}" y1="${pts[0][1]}" x2="${x}" y2="${y8}" stroke="${lime}" stroke-width="7"/>`;
+const sub=['','init · novo ou existente','ingest · chunks','prd + status','demand','analyst → reviewer','tenta quebrar','delivery.md','done atualiza a base'];
+pts.forEach(([xx,yy],i)=>{h+=`<g class="st" tabindex="0" role="link" data-s="${st[i].s}"><circle cx="${xx}" cy="${yy}" r="11" fill="#fff" stroke="#00463c" stroke-width="4"/><text x="${xx+24}" y="${yy+5}">${st[i].l}</text>${sub[i]?`<text class="sm" x="${xx+24}" y="${yy+23}">${sub[i]}</text>`:''}</g>`});
+}
+svg.innerHTML=h;
+};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+svg.addEventListener('click',e=>{const g=e.target.closest('.st');if(g)go(g.dataset.s)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.st');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(g.dataset.s)}});
+
+}
+if(document.getElementById('track')){
+const sim=[
+['Você','Pedido','request','O comando /bezalel:demand abre a pasta da demanda e grava o pedido como você escreveu, com a restrição: não mexer nos juros.',['bezalel/work/0001-issue-payment/request.md'],'ok','received'],
+['orchestrator','Numera e faz a triagem','route','Lê o context.md e o bezalel/knowledge/index.md, identifica o módulo payments, os requisitos do PRD e os chunks que o analyst deve ler. Escreve o request.md e o primeiro handoff.',['bezalel/context.md (lê)','bezalel/knowledge/index.md (lê)','handoffs/01-orchestrator.md'],'ok','approved'],
+['analyst','Escreve a spec','spec','Lê prd.md, status.md e os chunks pay-001 e pay-002. Marca cada regra como confirmed, inferred ou gap. Encontra 2 lacunas e pergunta para você: o desconto é percentual ou fixo? Vale para parcelas?',['bezalel/knowledge/modules/payments/prd.md (lê)','bezalel/work/0001-issue-payment/spec.md'],'gate','gate: aprova a spec'],
+['architect','Protótipo da tela','proto','Desenha a tela num HTML único, com dados de exemplo e as mensagens copiadas da spec, para você validar antes do plano.',['bezalel/work/0001-issue-payment/prototype/index.html'],'gate','gate: valida a tela'],
+['architect','Plano e tarefas','plan','Lê a spec aprovada, o stack.md e o código atual. Divide o trabalho em 5 tarefas, cada uma com developer ou qa, e propõe a decisão de manter o cálculo de juros isolado.',['bezalel/work/0001-issue-payment/plan.md','bezalel/decisions/0007-discount-separate-from-interest.md'],'gate','gate: aprova o plano'],
+['developer','Implementa','dev','Faz só as tarefas dele, copiando as mensagens da spec. Roda type check, testes e build antes de devolver.',['src/...','handoffs/06-developer.md'],'ok','approved'],
+['qa','Testa os critérios de aceite','qa','Cada critério vira teste com o id no nome. Roda a suíte inteira e, no modo final, confere que todo critério tem um teste passando.',['tests/...','handoffs/07-qa.md'],'ok','approved'],
+['evaluator','Tenta quebrar','eval','No /bezalel:done, roda 14 casos no servidor e na tela: valor zero, data no limite, desconto negativo. O desconto negativo escapa, volta ao developer e ao qa, e na rodada 2 dá 14 de 14.',['bezalel/work/0001-issue-payment/evals.md'],'bad','warning → approved'],
+['security','Procura falhas','sec','Olha só o que a demanda mudou. Acha um risco médio: o desconto é validado na tela, mas não no servidor. Corrigido pelo developer.',['handoffs/10-security.md'],'warn','warning → approved'],
+['reviewer','Confere spec × plano × código','rev','Confirma que tudo o que a spec pede foi feito e nada fora dela, e que o delivery.md bate com as provas.',['handoffs/12-reviewer.md'],'ok','approved'],
+['Você','Portão de fechamento','done','Você aprova o delivery.md. O comando aplica as mudanças no status.md do módulo payments e fecha a demanda. A próxima já parte dessa base.',['bezalel/work/0001-issue-payment/delivery.md','bezalel/knowledge/modules/payments/status.md'],'ok','closed']];
+const track=document.getElementById('track');
+track.innerHTML=sim.map((s,i)=>`<button data-i="${i}">${i+1}. ${esc(s[1])}</button>`).join('');
+const tb=[...track.children];
+let cur=0,timer=null;
+const show=i=>{cur=i;const s=sim[i];
+document.getElementById('sWho').textContent=s[0];
+document.getElementById('sTitle').textContent=s[1];
+document.getElementById('sText').textContent=s[3];
+document.getElementById('sFiles').innerHTML=s[4].map(f=>`<code>${esc(f)}</code>`).join('');
+const v=document.getElementById('sVd');v.className='vd '+s[5];v.textContent=s[6];
+tb.forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',j<i)});};
+const stop=()=>{clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ Reproduzir'};
+track.addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();show(+b.dataset.i)}});
+document.getElementById('prev').addEventListener('click',()=>{stop();show(Math.max(0,cur-1))});
+document.getElementById('next').addEventListener('click',()=>{stop();show(Math.min(sim.length-1,cur+1))});
+document.getElementById('play').addEventListener('click',()=>{
+if(timer){stop();return}
+if(cur>=sim.length-1)show(0);
+document.getElementById('play').textContent='❚❚ Pausar';
+timer=setInterval(()=>{if(cur>=sim.length-1){stop();return}show(cur+1)},2200);});
+show(0);
+
+}
+if(document.getElementById('rlist')){
+const ag=[
+['orchestrator','Abre a demanda: numera, faz a triagem contra a base de conhecimento e diz quem vem depois. No fechamento, procura padrões repetidos e propõe skills.','context.md, knowledge/index.md, índices e PRDs dos módulos','request.md, handoffs/01-orchestrator.md, skills-proposed/','Não escreve spec nem código.','"/bezalel:demand Quero filtrar a lista do mês pela visão Otto, Luana ou Casal."'],
+['analyst','Transforma o pedido em spec e marca cada afirmação como confirmed, inferred ou gap. Quando falta algo, pergunta.','prd.md, status.md, chunks do módulo','spec.md','Não decide arquitetura.','"Escreva a spec da 0006. Separe o que está confirmado na documentação do que você deduziu."'],
+['architect','Desenha o protótipo e divide a spec aprovada em plano e tarefas, com as decisões.','spec.md, stack.md, código atual','prototype/, plan.md, bezalel/decisions/','Não implementa.','"Planeje a 0006 sem biblioteca nova nem migração."'],
+['developer','Executa só as tarefas aprovadas e corrige o que qa, evaluator, security ou reviewer apontarem com causa code.','plan.md, spec.md, stack.md, código','código, handoffs/NN-developer.md','Não muda o escopo e não instala pacote sem perguntar.','"Faça as tarefas T-01 e T-03 do plano da 0006."'],
+['qa','Transforma os critérios de aceite em testes e roda a suíte inteira.','spec.md, plan.md, código (só para chegar ao caso)','testes, handoffs/NN-qa.md','Nunca afrouxa um teste para ficar verde.','"Quais critérios da 0006 ainda não têm teste passando?"'],
+['evaluator','Tenta quebrar a entrega no servidor e na tela e escreve o delivery.md com as mudanças no conhecimento.','spec.md, plan.md, stack.md','evals.md, evals/, delivery.md','Não muda código nem testes. Depois de 3 rodadas, você decide.','"Rode os evals da 0006 e me diga o que escapou."'],
+['security','Revisa o que a demanda mudou: segredos, pacotes, injeção, validação no servidor, acesso e dados. high bloqueia.','handoffs, stack.md, código alterado','handoffs/NN-security.md','Não corrige e nunca mostra um segredo: aponta arquivo e linha.','"Revise a 0006: entradas, permissões e pacotes novos, por severidade."'],
+['reviewer','A última leitura: código, spec, plano, testes e delivery.md batem? must bloqueia.','tudo da demanda','handoffs/NN-reviewer.md','Não reescreve nada e não aprova o que não conferiu.','"Revise a 0006 e liste o que a spec pede que não foi feito."']];
+const rl=document.getElementById('rlist');
+rl.innerHTML=ag.map((a,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${esc(a[0])}</button>`).join('');
+const rb=[...rl.children];
+const role=i=>{const a=ag[i];
+document.getElementById('rFile').textContent='plugin › agents/'+a[0]+'.md';
+document.getElementById('rName').textContent=a[0];
+document.getElementById('rDo').textContent=a[1];
+document.getElementById('rRead').textContent=a[2];
+document.getElementById('rWrite').textContent=a[3];
+document.getElementById('rNot').textContent=a[4];
+document.getElementById('rAsk').textContent='Exemplo de pedido: '+a[5];
+rb.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));};
+rl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)role(+b.dataset.i)});
+role(0);
+
+}
+if(document.getElementById('decTb')){
+const dec=[
+['Nome','Como o produto se chama?','✓ Bezalel'],
+['Onde roda','Claude Code, Copilot ou os dois?','✓ Só Claude Code'],
+['Formato','Plugin ou MCP?','✓ Plugin; MCP opcional depois'],
+['Idioma da estrutura','Pastas, agentes, skills, templates?','✓ Inglês'],
+['Idioma dos documentos','Spec, plano, PRD e relatório?','✓ Escolhido no /bezalel:init'],
+['Público','Para quem é a ferramenta?','✓ Qualquer pessoa que constrói sistemas'],
+['Projeto de teste','Onde validamos cada fase?','✓ Controle financeiro simples (finance-test)'],
+['Dados do projeto','Onde ficam a base, as demandas e o histórico?','✓ No próprio projeto, numa única pasta bezalel/'],
+['Forma de trabalho','Como os arquivos são criados?','✓ Um por vez, com aprovação'],
+['Distribuição','Open source ou produto pago?','✓ Open source, licença MIT'],
+['Protótipo','Em que ponto do fluxo?','✓ Depois da spec, antes do plano'],
+['Evals','Da entrega, dos agentes ou dos dois?','✓ Da entrega; dos agentes depois do MVP'],
+['Chunk','Qual o tamanho?','✓ Um assunto por chunk, até ~4 mil tokens'],
+['Autocorreção','Limite de tentativas e o que corrige sozinha','✓ Até 3 rodadas de correção; depois, você decide']];
+document.getElementById('decTb').innerHTML=dec.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+}
+if(document.getElementById('phases')){
+const ph=[
+[0,'Fundação','O plugin existe, instala e diz o que é',['README.md','ROADMAP.md','CHANGELOG.md','.claude-plugin/plugin.json','skills/bezalel-core/SKILL.md'],'Instalar o plugin vazio no finance-test e ver que ele carrega',1],
+[1,'/bezalel:init (projeto novo)','Triagem: idioma, objetivo, stack e módulos',['commands/init.md','templates/context.md','templates/stack.md','templates/knowledge-index.md'],'Rodar no finance-test vazio: sair com context.md e os módulos contas, lançamentos, categorias e relatórios',1],
+[2,'/bezalel:ingest','Documento grande vira chunks com índice',['commands/ingest.md','templates/chunk.md','templates/module-index.md'],'Escrever um manual de regras financeiras de umas 20 páginas e ingerir',1],
+[3,'Módulos','O que o módulo deveria ser e como está',['templates/prd.md','templates/status.md'],'PRD e status do módulo lançamentos, citando os chunks',1],
+[4,'/bezalel:demand: spec','Pedido vira spec, com perguntas e portão',['commands/demand.md','agents/orchestrator.md','agents/analyst.md','templates/request.md','templates/spec.md'],'Demanda 0001 "cadastrar lançamento" até a spec aprovada',1],
+[5,'Protótipo e plano','Tela validada e plano aprovado',['agents/architect.md','templates/plan.md','templates/decision.md'],'Protótipo da tela de lançamento e plano em tarefas',1],
+[6,'Execução','Código e testes',['agents/developer.md','agents/qa.md','templates/handoff.md'],'Primeira funcionalidade rodando no finance-test, com testes',1],
+[7,'Evals e fechamento','Tentar quebrar, relatar e atualizar a base',['agents/evaluator.md','templates/evals.md','templates/delivery.md','commands/done.md'],'Valor negativo, data inválida, delivery.md e status.md atualizado',1],
+[8,'Segurança e revisão','Mais duas lentes antes de fechar',['agents/security.md','agents/reviewer.md'],'Demanda 0006 passando pelos 8 agentes',0],
+[9,'Projeto existente','O caminho brownfield do /bezalel:init',['commands/init.md (ramo existente)','templates/as-is.md'],'Rodar o /bezalel:init de novo no finance-test, agora como projeto existente',0],
+[10,'Skills que evoluem','Propor, aprovar e usar skills do projeto',['templates/skill-proposal.md','agents/orchestrator.md (detectar padrões)'],'Uma skill proposta a partir do finance-test e aprovada',0],
+[11,'Publicação','Qualquer pessoa instala',['.claude-plugin/marketplace.json','LICENSE','guia de instalação (storybook, página Instalação)'],'Instalar do GitHub numa máquina limpa e rodar o /bezalel:init',0]];
+const pw=document.getElementById('phases');
+pw.innerHTML=ph.map(p=>`<details class="phase"${p[0]===11?' open':''}><summary><b>Fase ${p[0]}</b><span>${esc(p[1])}</span>${p[5]?'<em>MVP</em>':''}${'<em>pronta</em>'}</summary><div class="pb"><p>${esc(p[2])}</p><div class="files">${p[3].map(f=>`<code>${esc(f)}</code>`).join('')}</div><p class="out"><b>Teste:</b> ${esc(p[4])}</p></div></details>`).join('');
+const tot=ph.reduce((n,p)=>n+p[3].length,0);
+pw.insertAdjacentHTML('beforebegin',`<p class="out">Total: ${tot} arquivos em 12 fases.</p>`);
+
+}
+if(document.getElementById('bNovo')){
+const bN=document.getElementById('bNovo'),bE=document.getElementById('bExist'),pN=document.getElementById('pNovo'),pE=document.getElementById('pExist');
+const sw=n=>{bN.setAttribute('aria-pressed',n);bE.setAttribute('aria-pressed',!n);pN.hidden=!n;pE.hidden=n};
+bN.addEventListener('click',()=>sw(true));bE.addEventListener('click',()=>sw(false));
+
+}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1500)}).catch(()=>{b.textContent='Selecione e copie'})}));
+if(document.getElementById('clist')){
+
+const CP=[
+['spec.md e critérios de aceite','BDD e ATDD','Escrever o comportamento esperado como exemplos concretos, em Dado/Quando/Então, antes do código. O exemplo vira o teste de aceite.','Cada critério do spec.md tem valores concretos e vira, no plano, pelo menos uma tarefa e um teste com o id no nome (AC-07).','Specification by Example (Gojko Adzic); o texto "Introducing BDD" (Dan North).'],
+['confirmed · inferred · gap','Proveniência e grounding','Toda afirmação precisa de origem verificável. Em IA, ancorar a resposta numa fonte (grounding) é a principal defesa contra alucinação.','Cada linha de spec, plano, status e as-is diz de onde veio. O que não tem origem vira pergunta, nunca palpite.','Material sobre RAG e citação de fontes em LLMs; a ideia vem da pesquisa científica: sem fonte, não é fato.'],
+['Portões com o seu OK','Human-in-the-loop e quality gates','Em pontos de alto custo de erro, uma pessoa decide antes de o processo seguir. Automação faz o trabalho; o humano aprova a direção.','Spec, protótipo, plano e fechamento só avançam com OK explícito, gravado com data e citado nas decisões.','Literatura de stage-gate em gestão de projetos; os guias de agentes da Anthropic sobre quando pedir confirmação humana.'],
+['Tabela de cobertura do plano','Rastreabilidade de requisitos','Ligar cada requisito à parte do sistema que o implementa e ao teste que o prova. Requisito sem teste é risco invisível.','A tabela "AC coverage" do plan.md liga cada critério a uma tarefa de construção e a uma de teste. Célula vazia é defeito do plano.','Procure por "requirements traceability matrix".'],
+['A spec é o oráculo','O problema do oráculo de teste','Todo teste precisa de uma fonte que diga qual é o resultado certo. Se o oráculo for o próprio código, o teste só confirma o que já existe, inclusive os bugs.','O qa e o evaluator tiram o resultado esperado da spec, com o texto literal das mensagens. O código só diz como chegar ao caso.','Procure por "test oracle problem".'],
+['Evals que tentam quebrar','Testes negativos, valores-limite e evals de IA','Testar o que não deveria funcionar: abaixo, no e acima do limite (análise de valor-limite), classes de entrada inválida (partição de equivalência), concorrência.','O evaluator monta os casos a partir de cada regra e limite da spec e prova cada um no servidor e na tela. Assim achou os dois envios simultâneos gravados.','Qualquer bom livro de teste de software (capítulos de técnicas caixa-preta); guias de avaliação de LLMs.'],
+['decisions/','ADR · Architecture Decision Records','Uma decisão por arquivo: contexto, escolha, alternativas e consequências. Ninguém precisa adivinhar, anos depois, por que algo é assim.','Cada decisão cita as suas palavras, tem status proposed, accepted ou superseded e nunca é editada depois de aceita: uma nova a substitui.','O texto "Documenting Architecture Decisions" (Michael Nygard, 2011).'],
+['index → módulo → chunk','Engenharia de contexto e RAG','O modelo só sabe o que está na janela de contexto, e ela é limitada. Dar o pedaço certo, no momento certo, rende mais que dar tudo.','Os agentes leem o índice, depois o módulo e só o chunk de que precisam. O manual inteiro nunca entra no contexto.','Artigos sobre RAG (retrieval-augmented generation) e sobre engenharia de contexto para agentes.'],
+['Um agente, um papel','Separação de responsabilidades e de funções','Quem escreve não aprova o próprio trabalho. Papéis estreitos erram menos e são mais fáceis de verificar.','O developer não escreve os testes de aceite; o qa não muda o código; o reviewer não reescreve nada; ninguém aprova um portão a não ser você.','Princípio de "segregation of duties" em auditoria; padrões de sistemas multiagente.'],
+['Módulos com PRD e status','Bounded contexts e gestão de produto','Dividir o sistema por áreas de negócio coesas, cada uma com a sua linguagem. O PRD diz o que a área deve ser; o status, o que ela é.','Cada módulo tem prd.md (o que deveria ser) e status.md (o que é), e as demandas atualizam o status ao fechar.','Learning Domain-Driven Design (Vlad Khononov).'],
+['security','Shift-left security e OWASP','Procurar falhas de segurança cedo, no código de cada mudança, e não só antes de ir para produção.','O agente security olha só o que a demanda mudou: segredos, pacotes, injeção, validação no servidor, acesso e dados. high bloqueia.','OWASP Top 10 e OWASP Top 10 para aplicações com LLM.'],
+['reviewer','Code review','Uma segunda leitura antes de juntar o código: ele faz o pedido, e só o pedido? Está legível? Os testes são honestos?','O reviewer confere spec, plano, código, testes e o delivery.md. must bloqueia; should você decide.','Guias públicos de code review de grandes empresas (o do Google é um bom começo).'],
+['bezalel/ dentro do projeto','Docs-as-code e documentação viva','A documentação mora junto do código, em texto, versionada, e muda na mesma entrega que o código.','Todo o conhecimento fica em bezalel/, no repositório. O fechamento de cada demanda atualiza o status do módulo.','Procure por "docs as code" e "living documentation" (Cyrille Martraire).'],
+['as-is.md','Engenharia reversa e código legado','Antes de mudar um sistema que já existe, descrever o que ele faz hoje, com prova. Mudar sem isso é chute.','No projeto existente, o init lê o código sem rodar e escreve o que cada módulo faz, citando arquivo e linha.','Working Effectively with Legacy Code (Michael Feathers).'],
+['Demandas pequenas e 3 rodadas','Lean: lotes pequenos e limite de tentativas','Lotes pequenos expõem erros cedo e reduzem o custo de corrigir. Um limite de tentativas evita ciclos que não convergem.','Cada demanda é uma fatia pequena; o orchestrator propõe dividir as grandes; o loop de correção para em 3 rodadas e devolve a decisão para você.','Accelerate (Forsgren, Humble e Kim).'],
+['delivery.md','Definition of Done','"Pronto" precisa de critérios explícitos e iguais para todos: testado, revisado, documentado, aprovado.','O delivery.md junta as provas (testes, evals, segurança, revisão) e a lista de mudanças no conhecimento. Só fecha com o seu OK.','O Scrum Guide define Definition of Done.'],
+['Skills propostas','Melhoria contínua (kaizen)','Olhar para o que se repete e transformar em padrão, para que a próxima vez seja melhor que a anterior.','Depois de duas demandas fechadas, o orchestrator propõe skills a partir dos padrões repetidos; você aprova ou recusa.','Literatura de retrospectivas ágeis e de kaizen.']];
+const cl=document.getElementById('clist');
+cl.innerHTML=CP.map((c,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${esc(c[0])}</button>`).join('');
+const cb=[...cl.children];
+const cshow=i=>{const c=CP[i];cb.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));document.getElementById('cPiece').textContent=c[0];document.getElementById('cName').textContent=c[1];document.getElementById('cIdea').textContent=c[2];document.getElementById('cHere').textContent=c[3];document.getElementById('cRead').textContent=c[4]};
+cl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)cshow(+b.dataset.i)});cshow(0);
+}
+
+const body=document.body,side=document.getElementById('side'),fab=document.getElementById('fab'),wide=matchMedia('(min-width:1100px)');
+const setOpen=o=>{if(wide.matches){body.classList.toggle('side-off',!o)}else{body.classList.toggle('side-open',o)}fab.setAttribute('aria-expanded',o);try{sessionStorage.setItem('sbSide',o?'1':'0')}catch(_){}};
+const isOpen=()=>wide.matches?!body.classList.contains('side-off'):body.classList.contains('side-open');
+try{if(sessionStorage.getItem('sbSide')==='0'&&wide.matches)body.classList.add('side-off')}catch(_){}
+document.getElementById('sideX').addEventListener('click',()=>setOpen(false));
+fab.addEventListener('click',()=>setOpen(true));
+document.getElementById('scrim').addEventListener('click',()=>setOpen(false));
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if((e.key==='m'||e.key==='M')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){setOpen(!isOpen())}if(e.key==='Escape'&&!wide.matches)setOpen(false)});
+const bar=document.getElementById('sideBar');
+const prog=()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?Math.min(100,scrollY/max*100):100)+'%'};
+addEventListener('scroll',prog,{passive:true});addEventListener('resize',prog);prog();
+
+
+if(document.getElementById('demo')){
+/* Modo demonstração */
+const W='bezalel/work/0001-register-transaction/';
+const D=[
+{c:'Abrir',who:'Você, no terminal',h:'Abrir o Claude Code com o plugin',p:'O projeto começa vazio, só com o manual de regras que o cliente mandou. O plugin traz o processo; os dados do projeto ficarão numa pasta bezalel/ dentro dele.',tip:'O plugin nunca guarda dados de projeto. Tudo o que ele escreve fica no seu repositório.',m:[['you','Você','<code>claude --plugin-dir ../bezalel</code>'],['bz','Claude Code','Plugin <code>bezalel</code> carregado. Skill <code>bezalel-core</code> disponível: evidência, portões, contexto mínimo.']],f:[['docs/manual-regras-financeiras.md',0]]},
+{c:'Triagem',who:'/bezalel:init',h:'A triagem faz perguntas antes de escrever qualquer coisa',p:'O init pergunta se o projeto é novo, em que idioma conversar e escrever, o objetivo, o público, as restrições, o layout e as fontes. Você responde com as suas palavras.',tip:'Cada resposta vira evidência [confirmed] citando você. O que você não responde vira lacuna, nunca um palpite.',m:[['you','Você','<code>/bezalel:init</code>'],['bz','Bezalel','Projeto novo ou existente? Em que idioma conversamos e escrevemos os documentos? Qual o objetivo? Quem vai usar? Algo obrigatório ou proibido? (7 perguntas)'],['you','Você','Novo. Conversa em inglês, documentos em pt-BR. Finanças do casal: Otto e Luana, uma conta compartilhada, cartões com parcelas. Só web. Visual minimalista, preto e laranja.']],f:[]},
+{c:'Portão do init',who:'/bezalel:init · portão',h:'Stack e módulos propostos, esperando o seu OK',p:'Ele sugere uma stack com o porquê de cada camada e os módulos que saem das suas respostas: auth, transactions, categories, credit-cards e dashboard. Só grava depois que você aprova.',tip:'Portão não é veredito: quem decide é você. "Aprovado" ou "OK" aprovam; silêncio não.',m:[['gate','Portão','Stack: Next.js + TypeScript, Tailwind + shadcn/ui, PostgreSQL com Drizzle, Vitest + Playwright. Módulos: auth, transactions, categories, credit-cards, dashboard. Aprova?'],['you','Você','aprovado'],['bz','Bezalel','Gravei <code>bezalel/context.md</code>, <code>stack.md</code> e o mapa de módulos. Adicionei uma linha ao <code>CLAUDE.md</code>.']],f:[['CLAUDE.md',1],['bezalel/context.md',1],['bezalel/stack.md',1],['bezalel/knowledge/index.md',1]]},
+{c:'Ingest',who:'/bezalel:ingest',h:'O manual vira um plano de corte',p:'O documento original é guardado intacto, para conferência. Antes de cortar, o Bezalel mostra o plano: quantos pedaços, de que assunto e para qual módulo.',tip:'Um assunto por chunk, até uns 4 mil tokens. As regras nunca são traduzidas nem resumidas: o chunk é literal.',m:[['you','Você','<code>/bezalel:ingest docs/manual-regras-financeiras.md</code>'],['gate','Portão','Original guardado em <code>knowledge/sources/</code>. Plano: 11 chunks em 5 módulos e um módulo novo, goals. Aprova o corte?']],f:[['bezalel/knowledge/sources/manual-regras-financeiras.md',1]]},
+{c:'Chunks',who:'/bezalel:ingest · depois do OK',h:'Chunks, índices e glossário',p:'Com o OK, cada pedaço vira um arquivo com id, módulo, origem e resumo. Os índices dizem aos agentes o que ler, e assim nenhum agente carrega o manual inteiro.',tip:'Ordem de leitura de qualquer agente: índice geral → índice do módulo → só o chunk necessário.',m:[['you','Você','aprovado'],['bz','Bezalel','11 chunks escritos. Índices dos módulos e glossário atualizados. Novo módulo: goals.']],f:[['bezalel/knowledge/modules/transactions/chunks/transactions-001…005.md',1],['bezalel/knowledge/modules/categories/chunks/categories-001.md',1],['bezalel/knowledge/modules/credit-cards/chunks/credit-cards-001…003.md',1],['bezalel/knowledge/glossary.md',1]]},
+{c:'Demanda',who:'/bezalel:demand · orchestrator',h:'Um pedido vira uma demanda numerada',p:'O orchestrator dá número e nome à demanda, escolhe os módulos e grava o seu pedido literalmente. Ele viu que cartão e parcelas tornariam a demanda grande demais e sugeriu dividir.',tip:'Os agentes trabalham em segundo plano. Só o comando fala com você, e as suas respostas ficam gravadas em request.md, com data.',m:[['you','Você','<code>/bezalel:demand Quero poder registrar uma despesa ou uma receita, escolhendo a categoria e quem é o responsável (eu ou a Luana).</code>'],['ag','orchestrator','0001-register-transaction · feature · transactions e categories. 4 perguntas de triagem. Sugestão: cartão e parcelas numa demanda à parte.'],['you','Você','Divide: cartão e parcelas ficam para depois. Só as 16 categorias padrão. Responsável é escolha manual.']],f:[[W+'request.md',1],[W+'handoffs/01-orchestrator.md',1]]},
+{c:'Spec',who:'analyst',h:'A spec, com evidência em cada linha',p:'O analyst lê o PRD e os chunks do módulo e escreve a spec: escopo, regras citadas, critérios de aceite em Dado/Quando/Então e as mensagens copiadas do manual. O que falta vira pergunta para você.',tip:'Cada afirmação é confirmed (tem fonte), inferred (deduzida, e diz de quê) ou gap (vira pergunta).',m:[['ag','analyst','spec v1 · 7 perguntas. Ex.: guardar quem digitou, além do responsável? Que mensagem usar para observação acima de 500 caracteres?'],['you','Você','Não guardar quem digitou. A mensagem é a que eu passei. Lista simples do mês, sem filtros.'],['ag','analyst','spec v3 · 35 critérios de aceite · nenhuma pergunta em aberto.']],f:[[W+'spec.md',1],[W+'handoffs/02…04-analyst.md',1]]},
+{c:'Portão da spec',who:'/bezalel:demand · portão',h:'Você aprova a spec',p:'O comando mostra a versão, o escopo e o número de critérios. Só com o seu OK a spec recebe approved: true, e a aprovação é registrada com a data.',tip:'Se algo estiver errado, peça ajuste: a spec ganha uma nova versão e passa pelo portão de novo.',m:[['gate','Portão','spec v3 · registrar receita ou despesa (dinheiro, débito, Pix) · 35 critérios. Aprova?'],['you','Você','aprovado'],['bz','Bezalel','spec.md: approved: true. Próximo passo: o protótipo.']],f:[]},
+{c:'Protótipo',who:'architect · modo prototype',h:'As telas, antes de qualquer código',p:'O architect desenha as telas num HTML único, com dados falsos e os estados que a spec cita. As mensagens são copiadas da spec. O que ela não define fica marcado como suggestion e vira pergunta.',tip:'Abra prototype/index.html no navegador. Responder às perguntas não muda a spec, a não ser que você peça.',m:[['ag','architect','prototype/index.html · 6 telas · 9 perguntas. Ex.: a data é digitada ou escolhida no calendário?'],['you','Você','Digitada, dd/mm/aaaa. Botões no topo da lista do mês. Duplicado numa caixa dentro do formulário.'],['gate','Portão','Protótipo revisado com as 9 respostas. Aprova?'],['you','Você','Protótipo aprovado.']],f:[[W+'prototype/index.html',1]]},
+{c:'Plano',who:'architect · modo plan',h:'O plano, em tarefas pequenas',p:'Cada tarefa diz os arquivos que toca, os critérios que atende, a prova de que está pronta e quem faz: developer ou qa. Todo critério da spec precisa de uma tarefa que o construa e de outra que o teste.',tip:'Escolhas que valem além desta demanda, como uma tabela ou uma biblioteca, viram decisões propostas. Elas são aceitas no mesmo portão do plano.',m:[['ag','architect','plan.md · 23 tarefas · 35 de 35 critérios cobertos · 3 decisões propostas.'],['gate','Portão','Plano v2. Aprova?'],['you','Você','aprovado']],f:[[W+'plan.md',1],['bezalel/decisions/ (decisões do plano)',1]]},
+{c:'Construção',who:'developer · modo build',h:'O developer escreve o código',p:'O comando agrupa as tarefas seguidas do mesmo agente numa rodada. O developer só mexe nos arquivos da tarefa, copia as mensagens da spec e roda type check, lint e build antes de devolver.',tip:'O progresso fica nos handoffs (tasks_done). O plano aprovado nunca é editado.',m:[['ag','developer','Rodada T-01 e T-02: projeto Next.js com pnpm, Postgres no Docker, schema e as 16 categorias. Type check, testes e build verdes. Pergunta: as categorias precisam guardar a ordem da tabela 3.2?']],f:[['package.json',1],['docker-compose.yml',1],['src/db/schema.ts',1],['drizzle/0001_seed_categories.sql',1],[W+'handoffs/09-developer.md',1]]},
+{c:'Testes',who:'qa · modo test',h:'O qa prova cada critério com testes',p:'Cada teste leva no nome o id do critério que prova e confere o texto exato da spec, não o que o código faz. Uma falha de código volta para o developer em modo fix, com no máximo 3 rodadas antes de perguntar para você.',tip:'O qa nunca muda o código do produto e nunca afrouxa um teste para ficar verde.',m:[['you','Você','Sim, guarde a ordem. E não pare o meu next dev: os testes de navegador sobem o app em outra porta.'],['ag','qa','T-03 a T-15, alternando com o developer: 133 testes de unidade e integração, cada um com o id do critério no nome. Ex.: AC-07 categorias padrão.'],['ag','developer','T-16 a T-18: tema preto e laranja, lista do mês e os dois formulários.'],['ag','qa','T-19 a T-23: 73 testes no navegador, estáveis em 3 rodadas seguidas.']],f:[['tests/integration/schema.test.ts',1],['tests/e2e/*.spec.ts',1],['src/app/lancamentos/',1],[W+'handoffs/10…24 (developer e qa)',1]]},
+{c:'Pronto',who:'qa · modo final',h:'Primeira funcionalidade rodando, com testes',p:'O qa roda a suíte inteira, o build e sobe o app para ver a tela principal abrir. Confere por busca que cada critério tem um teste passando. A demanda fica pronta para os evals.',tip:'A demanda fica em state: evals. O próximo comando é o /bezalel:done.',m:[['ag','qa','Verificação final: 206 testes passando (133 Vitest, 73 Playwright), nenhum pulado. 35 de 35 critérios cobertos. O app abre na lista do mês com os dois formulários.'],['bz','Bezalel','Build concluído. request.md: state: evals. Para ver o app: <code>pnpm db:up && pnpm db:migrate && pnpm dev</code>.']],f:[]},
+{c:'Evals',who:'/bezalel:done · evaluator',h:'A IA tenta quebrar a entrega',p:'O evaluator monta casos de ataque a partir de cada regra, limite e critério da spec, e prova cada um no servidor, chamando a ação direto, e na tela, com o app rodando numa porta própria.',tip:'Todo caso cita a regra que deveria segurar. Sem regra na spec, vira pergunta, nunca escapou.',m:[['you','Você','/bezalel:done 0001'],['ag','evaluator','Rodada 1: 32 casos, 31 barrados, entre eles valores negativos (-10,00 e -0,01) e datas impossíveis (31/02/2026, 29/02/2025). EV-32 escapou: dois envios iguais chegando ao mesmo tempo gravam os dois, sem o aviso de duplicado.']],f:[[W+'evals.md',1],[W+'evals/*.mjs',1],[W+'handoffs/27-evaluator.md',1]]},
+{c:'Correção',who:'developer → qa → evaluator',h:'O caso que escapou volta e é provado de novo',p:'A causa era código, então o developer corrigiu só aquilo. O qa escreveu testes que falham sem a correção. O evaluator repetiu todos os casos.',tip:'Depois de 3 rodadas sem passar, o Bezalel para e você decide: corrigir numa demanda nova, aceitar ou mudar a spec.',m:[['ag','developer','EV-32: procura do duplicado e gravação numa só transação, com trava pela chave do RL-12.'],['ag','qa','4 testes de envios paralelos, com AC-27 e EV-32 no nome. 137 Vitest passando.'],['ag','evaluator','Rodada 2: 32 de 32 barrados. Duas perguntas: tipo desconhecido dá erro 500; datas muito antigas são aceitas.'],['you','Você','Aceito as duas como estão.']],f:[['src/server/transactions/register.ts',1],[W+'handoffs/28-developer.md',1],[W+'handoffs/29-qa.md',1],[W+'handoffs/30-evaluator.md',1]]},
+{c:'Segurança e revisão',who:'security · reviewer',h:'Mais duas lentes antes de fechar',p:'O security olha só o que a demanda mudou. O reviewer confere código, spec, plano, testes e o delivery.md, e pode bloquear. Este passo é da demanda 0006, o filtro por pessoa.',tip:'O reviewer bloqueou a 0006 porque o delivery.md prometia mudanças que o fechamento não pode fazer. Foi corrigido e revisado de novo.',m:[['ag','security','0006: nenhum achado. Dois riscos antigos, à parte: um alerta do esbuild e o pnpm dev aberto para a rede.'],['ag','reviewer','0006: blocked. R-01 (must): o delivery.md lista mudanças que o fechamento não aplica. E ainda: testes presos a novembro de 2026, uma regra de endereço duplicada, uma função sem uso.'],['ag','reviewer','Rodada 2, depois das correções: approved, com 268 testes passando.']],f:[['bezalel/work/0006-filter-person-view/handoffs/16-security.md',1],['bezalel/work/0006-filter-person-view/handoffs/18-reviewer.md',1]]},
+{c:'Fechamento',who:'/bezalel:done · portão',h:'Você aprova a entrega, e a base se atualiza',p:'O evaluator escreve o delivery.md: o que foi entregue, testes, evals, segurança, pendências e a lista exata de mudanças no conhecimento. Só com o seu OK o comando aplica as mudanças e fecha a demanda.',tip:'O PRD nunca muda no fechamento. Mudar o PRD é uma demanda de conhecimento.',m:[['bz','Bezalel','0001: TRA-R02, R04, R06 e R07 done; R01, R03, R05 e R09 partial. 210 testes, 35 de 35 critérios, 32 de 32 evals. Mudanças: status.md de transactions e categories, index.md e stack.md. Aprova?'],['you','Você','OK, aprovado.'],['bz','Bezalel','Aplicado. transactions e categories: in-progress. request.md: state: done.']],f:[[W+'delivery.md',1],['bezalel/knowledge/modules/transactions/status.md',1],['bezalel/knowledge/modules/categories/status.md',1],['bezalel/stack.md',1]]},
+{c:'Skill',who:'orchestrator · modo skills',h:'Um padrão repetido vira skill, com o seu OK',p:'Com duas demandas fechadas, o orchestrator procura o que se repetiu: os mesmos passos, a mesma pergunta, a mesma correção. Cada padrão vira uma proposta em bezalel/skills-proposed/.',tip:'Só uma proposta aprovada vai para .claude/skills/, copiada sem mudar nada. Uma recusada não volta.',m:[['ag','orchestrator','2 propostas: e2e-isolated-runs (subir o app de teste numa pasta e porta próprias, sem tocar no seu next dev, e testes que não quebram quando o mês vira) e layered-feature-slice.'],['you','Você','Aprovo a e2e-isolated-runs. Recuso a outra.'],['bz','Bezalel','Copiada para .claude/skills/e2e-isolated-runs/SKILL.md. As próximas demandas já a carregam.']],f:[['bezalel/skills-proposed/e2e-isolated-runs.md',1],['bezalel/skills-proposed/layered-feature-slice.md',1],['.claude/skills/e2e-isolated-runs/SKILL.md',1]]}
+];
+const steps=document.getElementById('dSteps'),log=document.getElementById('dLog'),tree=document.getElementById('dTree');
+steps.innerHTML=D.map((d,i)=>`<button role="tab" data-i="${i}">${i+1}. ${esc(d.c)}</button>`).join('');
+const sb=[...steps.children];
+let cur=-1,timer=null,queue=[];
+const speed=()=>+document.getElementById('dSpeed').value;
+const clearQ=()=>{queue.forEach(clearTimeout);queue=[]};
+const msgHTML=m=>`<div class="msg ${m[0]}"><small>${esc(m[1])}</small>${m[2]}</div>`;
+const renderTree=i=>{const all=[];D.slice(0,i+1).forEach((d,j)=>d.f.forEach(f=>all.push([f[0],j===i&&f[1]])));
+tree.innerHTML=all.length?all.map(f=>`<li class="${f[1]?'new':''}" title="${esc(f[0])}">${esc(f[0])}</li>`).join(''):'<li class="empty">Ainda nada.</li>';const nw=tree.querySelector('.new'),box=tree.parentElement;box.scrollTop=nw?nw.offsetTop-box.offsetTop-30:0};
+const show=(i,anim)=>{clearQ();cur=i;const d=D[i];
+document.getElementById('dWho').textContent=d.who;document.getElementById('dTitle').textContent=d.h;
+document.getElementById('dText').textContent=d.p;document.getElementById('dTip').textContent='Dica: '+d.tip;
+sb.forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',j<i);b.setAttribute('aria-selected',j===i)});
+sb[i].scrollIntoView({block:'nearest',inline:'nearest'});
+renderTree(i);
+log.innerHTML=D.slice(0,i).flatMap(x=>x.m).map(msgHTML).join('');
+if(!anim){log.insertAdjacentHTML('beforeend',d.m.map(msgHTML).join(''));log.scrollTop=log.scrollHeight;return}
+const caret=document.createElement('div');caret.innerHTML='<span class="caret"></span>';log.appendChild(caret);log.scrollTop=log.scrollHeight;
+d.m.forEach((m,k)=>queue.push(setTimeout(()=>{caret.insertAdjacentHTML('beforebegin',msgHTML(m));log.scrollTop=log.scrollHeight;if(k===d.m.length-1)caret.remove()},(k+1)*900*speed())))};
+const stepTime=i=>(D[i].m.length*900+2600)*speed();
+const play=document.getElementById('dPlay');
+const stop=()=>{clearTimeout(timer);timer=null;play.textContent='▶ Reproduzir'};
+const tick=()=>{if(cur>=D.length-1){stop();return}show(cur+1,true);timer=setTimeout(tick,stepTime(cur))};
+play.addEventListener('click',()=>{if(timer){stop();return}play.textContent='❚❚ Pausar';if(cur>=D.length-1||cur<0){show(0,true);timer=setTimeout(tick,stepTime(0))}else tick()});
+document.getElementById('dNext').addEventListener('click',()=>{stop();show(Math.min(D.length-1,cur+1),true)});
+document.getElementById('dPrev').addEventListener('click',()=>{stop();show(Math.max(0,cur-1),false)});
+document.getElementById('dReset').addEventListener('click',()=>{stop();show(0,true)});
+steps.addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();show(+b.dataset.i,true)}});
+show(0,false);
+}
+}
+
+</script>
+<script>
+{
+/* Páginas dentro de um único arquivo: o endereço (#conceitos, #sdd...) escolhe a página. Funciona em qualquer visualizador. */
+const pages=[...document.querySelectorAll('.page')],side=document.getElementById('side');
+const links=[...side.querySelectorAll('.side-body a')],where=document.getElementById('sideWhere');
+const route=(hh)=>{const h=hh||decodeURIComponent(location.hash.slice(1))||'inicio';
+let pg=pages.find(p=>p.dataset.page===h),target=null;
+if(!pg){target=document.getElementById(h);pg=target?target.closest('.page'):pages[0]}
+pages.forEach(p=>p.hidden=p!==pg);
+links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+pg.dataset.page));
+const on=links.find(a=>a.classList.contains('on'));where.innerHTML='Você está em: <b>'+(on?on.querySelector('.t').textContent:'Início')+'</b>';
+document.title=(on&&pg.dataset.page!=='inicio'?on.querySelector('.t').textContent+' · ':'')+'Bezalel Storybook';
+if(target&&target!==pg)target.scrollIntoView();else scrollTo(0,0);
+dispatchEvent(new Event('resize'));
+if(h==='demo'){const b=document.getElementById('dPlay');if(b&&b.textContent.includes('Reproduzir'))setTimeout(()=>b.click(),300)}};
+addEventListener('hashchange',()=>route());route();window.sbGo=h=>{route(h);try{history.replaceState(null,'','#'+h)}catch(_){}};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');if(h.length<2)return;
+if(!pages.some(p=>p.dataset.page===h.slice(1))&&!document.getElementById(h.slice(1)))return;
+e.preventDefault();window.sbGo(h.slice(1));
+if(matchMedia('(max-width:1099px)').matches)document.body.classList.remove('side-open')});
+}
+</script>
+</body>
+</html>

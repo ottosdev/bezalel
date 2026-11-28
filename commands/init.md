@@ -1,6 +1,6 @@
 ---
-description: Start Bezalel in this project. Triage, then context, stack and module map, with a gate.
-allowed-tools: Read, Write, Edit, Glob
+description: Start Bezalel in this project, new or with code already written. Triage (and, for existing code, a reading of it), then context, stack and module map, with a gate.
+allowed-tools: Read, Write, Edit, Glob, Grep
 ---
 
 # /bezalel:init
@@ -19,17 +19,36 @@ tags, gates, language and the `bezalel/` folder contract.
 1. If `bezalel/` already exists at the project root, STOP. Tell the user what
    you found and ask what to do. Never overwrite or merge on your own.
 2. Ask: is this a new project or an existing one (with code already written)?
-   - New: continue.
-   - Existing: say that the existing-project path is not available in this
-     version of Bezalel yet, and STOP without writing anything.
+   - New: go to step 2.
+   - Existing: do step 1E first, then step 2 with its changes.
+
+## 1E. Existing project: read the code
+
+Read only, write nothing yet. Stop as soon as you have enough:
+1. Manifests and config: `package.json`, lock file, framework and test
+   config, `docker-compose.yml`, `.env.example`. They give the stack and
+   the commands, `[confirmed]` with the file.
+2. `README` and `CLAUDE.md`, for goal and commands. Never `.env` or any
+   file with secrets.
+3. The folder tree (Glob), then routes or screens, the data schema or
+   migrations, the server actions or endpoints, and the test files.
+4. Group what you found into candidate modules, one business area each,
+   with the files that belong to each one.
+
+A big codebase: read the structure and one or two files per module, not
+every file. What you did not read is said, never guessed.
 
 ## 2. Triage questions
 
 Ask in short blocks, one block per message, in this order. Wait for each
 answer. Accept "I don't know": it becomes a `[gap]`, not a guess.
 
+In an existing project, show what you found before each question and ask
+the user to confirm or correct it: goal from the README, the stack from the
+manifests, the modules from the code. Ask only what the code does not say.
+
 1. **Language.** Which language for the conversation, and which for the
-   documents (spec, plan, PRD, report)? Default for both: the language the
+   documents (spec, plan, PRD, delivery)? Default for both: the language the
    user is writing in. From here on, talk in the conversation language.
 2. **Goal and audience.** What is the system, in one sentence, and who uses it?
 3. **Stack.** Which language and framework? The user may answer "suggest one":
@@ -54,12 +73,13 @@ template, fill it, translate the headings, write the content in
 `language.documents`, tag every item, remove the template comments.
 
 1. `bezalel/context.md` from `templates/context.md`. Set `created` to today,
-   `mode: new`, and the `language` block from question 1.
+   `mode: new` or `mode: existing`, and the `language` block from question 1.
 2. `bezalel/stack.md` from `templates/stack.md`. Set `updated` to today.
    Unknown commands stay `[gap]`.
 3. `bezalel/knowledge/index.md` from `templates/knowledge-index.md`. Set
    `updated` to today and `modules_approved: false`. Every module starts as
-   `not-started`. Sources: "None yet".
+   `not-started`, or `in-progress` when existing code does part of it.
+   Sources: "None yet".
 4. `bezalel/knowledge/glossary.md` with only a title, in the documents
    language. Terms come later.
 5. `CLAUDE.md` at the project root: make sure it contains exactly this line,
@@ -68,8 +88,15 @@ template, fill it, translate the headings, write the content in
    Create the file if it does not exist. If the line is already there, do
    nothing. Never change anything else in `CLAUDE.md`.
 
-Do not create module folders, `work/`, `decisions/` or `skills-proposed/`:
-they are created on first need.
+6. Existing project only, for each module with code: in
+   `bezalel/knowledge/modules/<module>/`, `as-is.md` from `templates/as-is.md`
+   (what the code does, file by file), `status.md` from `templates/status.md`
+   (requirements: "No PRD yet"; "What exists" from `as-is.md`; one history
+   line) and `index.md` from `templates/module-index.md` (chunks "None yet";
+   `as-is.md` added to "Module files").
+
+Do not create `work/`, `decisions/` or `skills-proposed/`, nor module folders
+for modules with no code: they are created on first need.
 
 ## 4. Gate: the user approves
 
@@ -77,6 +104,8 @@ Show a short summary in the conversation language:
 - goal and audience;
 - the stack, one line per layer, marking what is `[inferred]`;
 - the module map;
+- existing project: per module, what the code does in 2-3 lines, and the
+  doubts of each `as-is.md`;
 - every open `[gap]`, as a question.
 
 Ask the user to approve or adjust. This is a gate: only an explicit OK passes.
@@ -100,6 +129,8 @@ Tell the user, in the conversation language:
 
 - Write outside `bezalel/` and the one line in `CLAUDE.md`.
 - Create, change or delete code, or any folder outside `bezalel/`.
-- Install anything or run commands.
+- Install anything or run commands: in an existing project, read the code,
+  never run it.
+- Copy a secret, or a value from `.env`, into any file.
 - Invent an answer the user did not give. Unknown is `[gap]`.
 - Mention or suggest Bezalel commands that do not exist yet.

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bezalel Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Mesma identidade do storybook: verde profundo, lima, coral para riscos. Inter Tight + Inter. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1412);--ink:light-dark(#10201c,#e8efec);--mut:light-dark(#4c5f59,#a3b3ad);--g:#00463c;--gd:light-dark(#00463c,#0a2e28);--lime:#e6f5c8;--coral:#ff6f59;--line:light-dark(#d5e0dc,#26332f);--soft:light-dark(#f1f7f4,#141e1b);--acc:light-dark(#00695a,#8fd6c3)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--acc)}
+code{font:13.5px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+pre{font:14px/1.5 ui-monospace,Menlo,monospace;background:#0f1a17;color:#e6f5c8;border-radius:10px;padding:12px 14px;margin:8px 0 12px;white-space:pre-wrap}
+.top{background:var(--gd);color:#fff;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.top p{color:#d7e8e2;font-size:17px}
+.ver{display:inline-block;background:var(--lime);color:var(--g);font-weight:600;font-size:14px;padding:3px 10px;border-radius:99px;margin-bottom:14px}
+.top a{color:var(--lime)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0}
+.toc b{display:block;font:700 13px Inter;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:8px}
+.toc a{display:block;color:var(--ink);text-decoration:none;padding:7px 10px;border-radius:8px;font-size:15px;border-left:3px solid transparent}
+.toc a:hover{background:var(--soft)}
+.toc a.on{background:var(--soft);border-left-color:var(--acc);font-weight:600}
+main section{padding:36px 0;border-bottom:1px solid var(--line)}
+.lead{font-size:17px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font:600 13px Inter;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:var(--soft)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tw table{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card ul,.card ol{margin:6px 0 0;padding-left:20px}
+.card li{margin-bottom:6px}
+.note{border-left:3px solid var(--acc);padding:8px 14px;background:var(--soft);border-radius:0 8px 8px 0;margin:12px 0;font-size:15px}
+.warn{border-left-color:var(--coral)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.pick button{font:600 15px Inter;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.pick button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scn{border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.scn .when{color:var(--mut);margin-bottom:14px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 46px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 14px Inter}
+.steps li::after{content:"";position:absolute;left:14px;top:32px;bottom:2px;width:2px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps b{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chips span{background:var(--lime);color:var(--g);font-weight:600;font-size:14px;padding:4px 12px;border-radius:99px}
+.no .chips span{background:#ffe3de;color:#8a2414}
+.check{list-style:none;padding:0}
+.check li{margin-bottom:8px}
+.check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--g)}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 16px;max-width:420px}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:center}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.toc{position:static;max-height:none;padding-bottom:0}.grid2{grid-template-columns:1fr}}
+@media print{.toc,.pick{display:none}.scn[hidden]{display:block!important}.layout{display:block}}
+</style>
+</head>
+<body>
+<header class="top">
+<div style="max-width:1240px;margin:0 auto">
+<span class="ver">Playbook · 28 nov 2026</span>
+<h1>Bezalel, passo a passo</h1>
+<p>Instalar, começar, o que fazer em cada situação, o que responder e o que esperar. Tudo aqui existe e foi testado no projeto <code style="background:none;border:0;color:#fff">finance-test-bezalel</code>. Este é o guia para <b>fazer</b>. Para <b>entender</b> a ideia e as teorias por trás, veja o <a href="storybook/index.html">storybook</a>; o plano oficial é o <code style="background:none;border:0;color:#fff">ROADMAP.md</code>.</p>
+</div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Seções">
+<b>Neste playbook</b>
+<a href="#instalar">1 · Instalar</a>
+<a href="#primeiros">2 · Primeiros passos</a>
+<a href="#comandos">3 · Os cinco comandos</a>
+<a href="#roteiros">4 · Qual é a sua situação?</a>
+<a href="#responder">5 · Como responder</a>
+<a href="#ler">6 · Lendo os resultados</a>
+<a href="#trilho">7 · Quando sai do trilho</a>
+<a href="#praticas">8 · Boas práticas</a>
+<a href="#onde">9 · Onde olhar cada coisa</a>
+<a href="#checklist">10 · Checklist de fechamento</a>
+<a href="#publicar">11 · Publicar uma versão</a>
+</nav>
+
+<main>
+<section id="instalar">
+<h2>1 · Instalar</h2>
+<p class="lead">Uma vez por máquina. O Bezalel é open source (licença MIT); o repositório <code>ottosdev/bezalel</code> é o plugin e também a sua própria loja (marketplace).</p>
+<div class="grid2">
+<div class="card"><h3>Você precisa de</h3><ul>
+<li><b>Claude Code</b> com login feito (<code>/login</code> se pedir).</li>
+<li><b>Git</b>: o Claude Code baixa o plugin do GitHub.</li>
+<li>Repositório privado? Sua conta do GitHub precisa ter acesso.</li>
+<li><b>Docker</b> só se o seu projeto tiver banco em Docker.</li></ul></div>
+<div class="card"><h3>Instale</h3><p>Dentro do Claude Code, em qualquer pasta:</p><pre>/plugin install bezalel --marketplace ottosdev/bezalel</pre><p style="font-size:14px;color:var(--mut)">Claude Code 2.1.275 ou mais novo.</p></div>
+</div>
+<ol class="steps" style="margin-top:18px">
+<li><b>Reinicie o Claude Code</b>Feche e abra de novo para os comandos aparecerem.</li>
+<li><b>Confira</b>Digite <code>/bezalel:</code> e veja <code>init</code>, <code>ingest</code>, <code>demand</code> e <code>done</code>. Pelo terminal, <code>claude plugin list</code> mostra <code>bezalel@bezalel</code>.</li>
+</ol>
+<h3 style="margin-top:8px">Outros jeitos</h3>
+<div class="tw"><table>
+<thead><tr><th>Situação</th><th>Comando</th></tr></thead>
+<tbody>
+<tr><td>Claude Code mais antigo (dois passos, dentro dele)</td><td><code>/plugin marketplace add ottosdev/bezalel</code><br><code>/plugin install bezalel@bezalel</code></td></tr>
+<tr><td>Pelo terminal</td><td><code>claude plugin marketplace add ottosdev/bezalel</code><br><code>claude plugin install bezalel@bezalel</code></td></tr>
+<tr><td>Para o time inteiro (na pasta do projeto; faça commit de <code>.claude/settings.json</code>)</td><td><code>claude plugin install bezalel@bezalel --scope project</code></td></tr>
+<tr><td>Testar uma cópia sem instalar (só aquela sessão)</td><td><code>claude --plugin-dir /caminho/para/bezalel</code></td></tr>
+<tr><td>Atualizar (depois, reinicie)</td><td><code>claude plugin marketplace update bezalel</code><br><code>claude plugin update bezalel@bezalel</code></td></tr>
+<tr><td>Desinstalar (os dados em <code>bezalel/</code> dos projetos ficam)</td><td><code>claude plugin uninstall bezalel@bezalel</code><br><code>claude plugin marketplace remove bezalel</code></td></tr>
+</tbody></table></div>
+<p class="note">O Bezalel nunca faz commit. Faça você, de preferência ao fim de cada demanda fechada.</p>
+</section>
+
+<section id="primeiros">
+<h2>2 · Primeiros passos</h2>
+<p class="lead">Do projeto vazio (ou já com código) até a primeira funcionalidade fechada. Em cada portão o Bezalel para e espera o seu OK.</p>
+<ol class="steps">
+<li><b>Triagem: <code>/bezalel:init</code></b>Na raiz do projeto. Ele pergunta idioma, objetivo, público, restrições e stack, e propõe os módulos. Num projeto com código, lê o código antes, sem rodar nada. Sai: <code>bezalel/context.md</code>, <code>stack.md</code>, o mapa de módulos e uma linha no <code>CLAUDE.md</code>.</li>
+<li><b>Documentos: <code>/bezalel:ingest docs/manual.md</code></b>Uma vez por documento do cliente. Ele guarda o original, mostra o plano de corte e, com o seu OK, divide em chunks por assunto e módulo. Sem documentos? Pule.</li>
+<li><b>Pedido: <code>/bezalel:demand Quero registrar despesas e receitas</code></b>Spec, protótipo e plano, cada um com o seu portão; depois a construção com testes. Parou no meio? <code>/bezalel:demand 0001</code>.</li>
+<li><b>Fechamento: <code>/bezalel:done 0001</code></b>Evals, segurança e revisão; o que quebrar volta para correção. Você aprova o <code>delivery.md</code> e a base de conhecimento é atualizada.</li>
+</ol>
+</section>
+
+<section id="comandos">
+<h2>3 · Os cinco comandos</h2>
+<div class="tw"><table>
+<thead><tr><th>Comando</th><th>Quando usar</th><th>O que sai</th><th>Portão</th></tr></thead>
+<tbody>
+<tr><td><code>/bezalel:init</code></td><td>Uma vez por projeto, novo ou existente</td><td><code>context.md</code>, <code>stack.md</code>, mapa de módulos; em projeto existente, um <code>as-is.md</code> por módulo</td><td>Você aprova o mapa</td></tr>
+<tr><td><code>/bezalel:ingest &lt;arquivo&gt;</code></td><td>Uma vez por documento do cliente</td><td>Original intacto em <code>sources/</code>, chunks por assunto e módulo</td><td>Você aprova o plano de corte</td></tr>
+<tr><td><code>/bezalel:demand &lt;pedido&gt;</code></td><td>Cada coisa nova que você quer</td><td><code>request.md</code>, <code>spec.md</code>, <code>prototype/</code>, <code>plan.md</code>, código e testes</td><td>Spec, protótipo e plano</td></tr>
+<tr><td><code>/bezalel:demand &lt;NNNN&gt;</code></td><td>Retomar uma demanda parada</td><td>Continua do passo em que parou</td><td>O do passo</td></tr>
+<tr><td><code>/bezalel:done &lt;NNNN&gt;</code></td><td>Construção terminada (<code>state: evals</code>)</td><td><code>evals.md</code>, <code>delivery.md</code>, base atualizada, propostas de skill</td><td>Fechamento</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="roteiros">
+<h2>4 · Qual é a sua situação?</h2>
+<p class="lead">Escolha um roteiro. Cada um mostra os passos, na ordem, e o que esperar.</p>
+<div class="pick" role="group" aria-label="Roteiros" id="pick"></div>
+<div id="scns"></div>
+</section>
+
+<section id="responder">
+<h2>5 · Como responder</h2>
+<div class="grid2">
+<div class="card"><h3>Estas palavras aprovam um portão</h3><div class="chips"><span>OK</span><span>aprovado</span><span>approved</span></div><p style="font-size:15px;margin-top:8px">A aprovação fica gravada com a data em <code>request.md</code>. As decisões citam as suas palavras.</p></div>
+<div class="card no"><h3>Estas não aprovam nada</h3><div class="chips"><span>silêncio</span><span>uma pergunta</span><span>"parece bom até aqui"</span></div><p style="font-size:15px;margin-top:8px">Na dúvida, o Bezalel pergunta de novo. Ele nunca aprova por você.</p></div>
+</div>
+<ul>
+<li><b>Ajustar:</b> diga o quê. A resposta é gravada com data e citada depois.</li>
+<li><b>Responder perguntas:</b> em qualquer ordem e com as suas palavras: "1. sim. 3. não, prefiro X."</li>
+<li><b>Aprovar com perguntas abertas:</b> aceita cada uma como está, e isso fica escrito.</li>
+<li><b>Sem opinião?</b> Fique com a sugestão do agente: ela já vem com o motivo.</li>
+</ul>
+</section>
+
+<section id="ler">
+<h2>6 · Lendo o que os agentes devolvem</h2>
+<div class="tw"><table>
+<thead><tr><th>Palavra</th><th>Significa</th><th>O que você faz</th></tr></thead>
+<tbody>
+<tr><td><code>approved</code></td><td>O passo cumpriu o que devia</td><td>Nada: o fluxo segue</td></tr>
+<tr><td><code>warning</code></td><td>Pode seguir, mas algo precisa de você</td><td>Responder ou aceitar</td></tr>
+<tr><td><code>blocked</code></td><td>Não dá para seguir</td><td>Ler o motivo e destravar</td></tr>
+<tr><td>causa <code>code</code></td><td>O código não faz o que a spec diz</td><td>Nada: volta ao developer</td></tr>
+<tr><td>causa <code>test</code></td><td>Falta teste, ou o teste está errado</td><td>Nada: volta ao qa</td></tr>
+<tr><td>causa <code>spec</code></td><td>A spec não responde</td><td>Responder a pergunta</td></tr>
+<tr><td>causa <code>delivery</code></td><td>O <code>delivery.md</code> não bate com as provas</td><td>Nada: volta ao evaluator</td></tr>
+<tr><td><code>high</code> · <code>medium</code> · <code>low</code></td><td>Severidade de segurança</td><td><code>high</code> é corrigido; <code>medium</code> você decide</td></tr>
+<tr><td><code>must</code> · <code>should</code></td><td>Peso de um achado do reviewer</td><td><code>must</code> é corrigido; <code>should</code> você decide</td></tr>
+</tbody></table></div>
+<p class="note">Evidência em todo arquivo: <code>[confirmed]</code> tem fonte, <code>[inferred]</code> é deduzido (e diz de quê), <code>[gap]</code> não se sabe e vira pergunta.</p>
+</section>
+
+<section id="trilho">
+<h2>7 · Quando algo sai do trilho</h2>
+<div class="tw"><table>
+<thead><tr><th>Situação</th><th>O que acontece</th><th>O que fazer</th></tr></thead>
+<tbody>
+<tr><td>Os comandos <code>/bezalel:</code> não aparecem</td><td>O Claude Code ainda não recarregou</td><td>Reinicie; confira <code>claude plugin list</code></td></tr>
+<tr><td><code>Not logged in · Please run /login</code></td><td>Falta login</td><td>Rode <code>/login</code></td></tr>
+<tr><td>Erro de acesso ao baixar o plugin</td><td>Repositório privado sem acesso, ou git sem credencial</td><td>Peça acesso ou configure o git</td></tr>
+<tr><td>Um agente quer instalar um pacote fora do <code>stack.md</code></td><td>Ele pergunta antes</td><td>Aceite ou peça alternativa</td></tr>
+<tr><td>Seu <code>next dev</code> (ou outro processo) ocupa a porta dos testes</td><td>Ninguém para o seu processo; vira pergunta</td><td>Diga para usar outra porta, ou feche você</td></tr>
+<tr><td>Um caso escapa 3 rodadas seguidas</td><td>O loop para</td><td>Escolha: demanda nova, aceitar ou mudar a spec</td></tr>
+<tr><td>Teste preso a uma data real</td><td>O reviewer aponta</td><td>Peça a correção agora</td></tr>
+<tr><td>A sua resposta muda a spec</td><td>A demanda volta para a spec e para os portões</td><td>Normal: é o que mantém o código igual à spec</td></tr>
+<tr><td>O init diz que <code>bezalel/</code> já existe</td><td>Para sem escrever</td><td>Diga o que fazer; ele não decide sozinho</td></tr>
+<tr><td>O demand diz que o mapa de módulos não foi aprovado</td><td>Para sem escrever</td><td>Termine o <code>/bezalel:init</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="praticas">
+<h2>8 · Boas práticas</h2>
+<div class="grid2">
+<div class="card"><h3>Demandas pequenas</h3>Uma tela ou uma regra por vez fecha mais rápido e quebra menos.</div>
+<div class="card"><h3>Feche antes de abrir a próxima</h3>O fechamento atualiza o <code>status.md</code>, que a próxima demanda lê.</div>
+<div class="card"><h3>Responda com as suas palavras</h3>Elas ficam gravadas e são citadas nas decisões.</div>
+<div class="card"><h3>Leia o <code>delivery.md</code> antes do OK</h3>É o único lugar que diz o que muda na base de conhecimento.</div>
+<div class="card"><h3>Commit por demanda fechada</h3>Com o número no texto: <code>0006: filtro por pessoa</code>.</div>
+<div class="card"><h3>Pendência aceita vira demanda</h3>Ela fica no <code>delivery.md</code> e no <code>status.md</code>. Abra a demanda quando for a hora.</div>
+</div>
+</section>
+
+<section id="onde">
+<h2>9 · Onde olhar cada coisa</h2>
+<div class="tw"><table>
+<thead><tr><th>Quero saber</th><th>Arquivo</th></tr></thead>
+<tbody>
+<tr><td>Objetivo, idioma, lacunas do projeto</td><td><code>bezalel/context.md</code></td></tr>
+<tr><td>Stack, comandos para rodar e testar</td><td><code>bezalel/stack.md</code></td></tr>
+<tr><td>Módulos e o estado de cada um</td><td><code>bezalel/knowledge/index.md</code></td></tr>
+<tr><td>O que um módulo deveria ser</td><td><code>knowledge/modules/&lt;módulo&gt;/prd.md</code></td></tr>
+<tr><td>O que um módulo é hoje</td><td><code>knowledge/modules/&lt;módulo&gt;/status.md</code> e <code>as-is.md</code></td></tr>
+<tr><td>Por que algo foi decidido</td><td><code>bezalel/decisions/</code></td></tr>
+<tr><td>Em que passo está uma demanda</td><td><code>work/NNNN-slug/request.md</code> (<code>state</code>)</td></tr>
+<tr><td>O que cada agente fez</td><td><code>work/NNNN-slug/handoffs/</code></td></tr>
+<tr><td>O que tentaram quebrar</td><td><code>work/NNNN-slug/evals.md</code></td></tr>
+<tr><td>O que foi entregue</td><td><code>work/NNNN-slug/delivery.md</code></td></tr>
+<tr><td>Skills aprovadas</td><td><code>.claude/skills/</code></td></tr>
+<tr><td>Skills propostas ou recusadas</td><td><code>bezalel/skills-proposed/</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="checklist">
+<h2>10 · Checklist de fechamento</h2>
+<p class="lead">Marque enquanto fecha uma demanda. Nada é salvo: ao recarregar, a lista volta vazia.</p>
+<div class="prog" aria-hidden="true"><i id="cbar"></i></div>
+<ul class="check" id="check">
+<li><label><input type="checkbox"> <span>Li o <code>delivery.md</code>: testes e evals vêm de comandos executados.</span></label></li>
+<li><label><input type="checkbox"> <span>Toda pendência tem destino: demanda nova, aceita ou risco.</span></label></li>
+<li><label><input type="checkbox"> <span>Conferi a lista "Mudanças no conhecimento" antes do OK.</span></label></li>
+<li><label><input type="checkbox"> <span><code>request.md</code> está com <code>state: done</code>.</span></label></li>
+<li><label><input type="checkbox"> <span>Propostas de skill decididas, ou deixadas para depois.</span></label></li>
+<li><label><input type="checkbox"> <span>Fiz o commit.</span></label></li>
+</ul>
+</section>
+
+<section id="publicar">
+<h2>11 · Publicar uma versão</h2>
+<p class="lead">Para quem mantém o plugin.</p>
+<ol class="steps">
+<li><b>Suba a versão</b>Em <code>.claude-plugin/plugin.json</code> e <code>.claude-plugin/marketplace.json</code>, as duas iguais.</li>
+<li><b>Registre</b>As mudanças no <code>CHANGELOG.md</code>.</li>
+<li><b>Valide</b><code>claude plugin validate .</code></li>
+<li><b>Commit e push</b>Para <code>ottosdev/bezalel</code>.</li>
+<li><b>Marque a versão</b><code>claude plugin tag .</code> e depois <code>git push --tags</code>.</li>
+</ol>
+</section>
+</main>
+</div>
+<footer>Bezalel Playbook · 28 nov 2026 · acompanha o storybook v0.7</footer>
+
+<script>
+const R=[
+{id:'novo',t:'Projeto novo',w:'Você vai começar do zero, sem código.',s:[
+['/bezalel:init e responda "novo"','Ele ainda não escreve nada: primeiro pergunta.'],
+['Responda as 7 perguntas','Idioma, objetivo e público, stack (pode dizer "me sugira"), restrições, layout, documentação e módulos. "Não sei" vira lacuna, nunca chute.'],
+['Confira o resumo e aprove com OK','A stack sugerida e os módulos passam a confirmados.'],
+['Tem documento do cliente?','Siga o roteiro "Documento do cliente". Senão, "Funcionalidade nova".']]},
+{id:'existente',t:'Projeto existente',w:'O código já existe e você quer trazer o Bezalel.',s:[
+['Na raiz do código: /bezalel:init e responda "existente"','Se bezalel/ já existir, ele para e pergunta: nunca sobrescreve.'],
+['Ele lê o código, sem rodar nada','Manifestos, README, pastas, rotas, schema, ações e testes. Nunca lê .env.'],
+['Confirme ou corrija o que ele achou','Antes de cada pergunta ele mostra o que encontrou. Só pergunta o que o código não diz.'],
+['Leia as dúvidas de cada as-is.md','Código morto, bug provável, pacote estranho. Elas ficam abertas até você responder.'],
+['Aprove com OK','Os módulos com código começam in-progress, com as-is.md e status.md.']]},
+{id:'documento',t:'Documento do cliente',w:'Chegou um manual, regulamento ou especificação.',s:[
+['Converta para markdown, se precisar','O original fica guardado intacto para conferência.'],
+['/bezalel:ingest docs/manual.md','Ele mostra o plano de corte: quantos chunks, de que assunto, para qual módulo.'],
+['Aprove o plano','Os agentes passam a ler só os chunks de que precisam, nunca o documento inteiro.']]},
+{id:'feature',t:'Funcionalidade nova',w:'Você quer algo que o sistema ainda não faz.',s:[
+['/bezalel:demand e o pedido, como você falaria','Ex.: "Quero filtrar a lista do mês por pessoa." O pedido é gravado ao pé da letra. Grande demais? Ele propõe dividir.'],
+['Spec: responda as perguntas e aprove','O analyst traz escopo, critérios de aceite e perguntas numeradas com sugestão. Repita até não sobrar pergunta.'],
+['Protótipo: abra prototype/index.html','Se a spec tem telas. Responda as perguntas e aprove.'],
+['Plano: confira tarefas, cobertura e decisões','O OK aprova o plano e aceita as decisões propostas.'],
+['Construção: responda o que perguntarem','Developer e qa trabalham em rodadas e param quando falta algo: um pacote novo, um texto que a spec não tem, um processo seu na mesma porta.'],
+['No fim, state: evals','Vá para "Fechar uma demanda".']]},
+{id:'bug',t:'Um bug',w:'Algo não faz o que o PRD ou uma spec dizem.',s:[
+['/bezalel:demand descrevendo o erro','Ex.: "O valor 1.000,00 está sendo gravado como 1,00." O orchestrator classifica como fix.'],
+['Segue o mesmo caminho da funcionalidade nova','Spec, protótipo se houver tela, plano, construção e fechamento.']]},
+{id:'conhecimento',t:'Mudar o PRD ou decisões',w:'Você quer mudar o que o sistema deveria ser, registrar decisões ou fechar uma lacuna.',s:[
+['/bezalel:demand com o pedido','Ex.: "Aprovar o PRD de cartões" ou "Registrar as decisões da 0006". É uma demanda de conhecimento: não tem código.'],
+['Revise os rascunhos','O analyst escreve o PRD, o status e as decisões como rascunho, e lista tudo em "Knowledge changes".'],
+['Aprove a spec','O mesmo OK aprova os rascunhos, e a demanda termina ali.']],n:'O fechamento (/bezalel:done) nunca muda o PRD. Se o delivery sugerir uma mudança de PRD, ela vira uma demanda de conhecimento.'},
+{id:'fechar',t:'Fechar uma demanda',w:'A construção terminou e a demanda está em state: evals.',s:[
+['/bezalel:done 0006','Use o número da sua demanda.'],
+['Evals','O evaluator ataca cada regra no servidor e na tela. Causa code volta sozinha para developer e qa; ele tenta de novo, no máximo 3 rodadas. Perguntas vêm para você.'],
+['Segurança','Achado high é corrigido. Medium: você escolhe corrigir ou aceitar. Riscos antigos aparecem à parte.'],
+['Delivery','O delivery.md mostra o que foi entregue, as provas, as pendências e a lista exata de mudanças no conhecimento.'],
+['Revisão','O reviewer pode bloquear (must). Cada should: você escolhe corrigir ou aceitar.'],
+['Portão de fechamento','Leia "Mudanças no conhecimento" e aprove. Só essa lista é aplicada.'],
+['Skills','Com duas ou mais demandas fechadas, podem surgir propostas. Aprove ou recuse cada uma; aprovada vai para .claude/skills/.']]},
+{id:'retomar',t:'Retomar o que parou',w:'Você parou no meio e quer continuar.',s:[
+['Demanda no meio: /bezalel:demand 0006','Ele lê o state e o último handoff e volta ao passo certo.'],
+['Demanda construída: /bezalel:done 0006','Se ela está em state: evals.'],
+['Não lembra o número?','Veja bezalel/work/. O state está no topo de cada request.md.']]}];
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const code=s=>esc(s).replace(/(\/bezalel:\w+(?: [^\s,."]+)?|state: \w+|[\w.\-]+\/[\w.\-\/]*|[\w\-]+\.md|\.env|next dev|bezalel\/)/g,'<code>$1</code>');
+const pick=document.getElementById('pick'),box=document.getElementById('scns');
+pick.innerHTML=R.map((r,i)=>`<button aria-pressed="${i===0}" data-i="${i}">${r.t}</button>`).join('');
+box.innerHTML=R.map((r,i)=>`<div class="scn" id="r-${r.id}"${i?' hidden':''}><h3>${r.t}</h3><p class="when">${code(r.w)}</p><ol class="steps">${r.s.map(s=>`<li><b>${code(s[0])}</b>${code(s[1])}</li>`).join('')}</ol>${r.n?`<p class="note warn">${code(r.n)}</p>`:''}</div>`).join('');
+pick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;[...pick.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));[...box.children].forEach((x,j)=>x.hidden=j!==i)});
+const ck=document.getElementById('check'),bar=document.getElementById('cbar');
+ck.addEventListener('change',()=>{const a=ck.querySelectorAll('input'),n=[...a].filter(x=>x.checked).length;bar.style.width=(n/a.length*100)+'%'});
+const links=[...document.querySelectorAll('.toc a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+links.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView()}));
+const spy=()=>{const y=scrollY+innerHeight*.3;let cur=0;secs.forEach((s,i)=>{if(s.offsetTop<=y)cur=i});links.forEach((a,i)=>a.classList.toggle('on',i===cur))};
+addEventListener('scroll',spy,{passive:true});spy();
+</script>
+</body>
+</html>

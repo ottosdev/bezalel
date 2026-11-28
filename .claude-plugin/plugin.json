@@ -5,5 +5,12 @@
   "author": {
     "name": "Otto"
   },
-  "keywords": ["spec-driven", "knowledge-base", "agents", "evals"]
+  "keywords": [
+    "spec-driven",
+    "knowledge-base",
+    "agents",
+    "evals"
+  ],
+  "repository": "https://github.com/ottosdev/bezalel",
+  "license": "MIT"
 }

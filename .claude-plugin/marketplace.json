@@ -1,0 +1,19 @@
+{
+  "name": "bezalel",
+  "owner": {
+    "name": "Otto"
+  },
+  "metadata": {
+    "description": "Bezalel: spec-driven development for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "bezalel",
+      "source": "./",
+      "description": "Spec-driven development from problem to delivered system: knowledge base, gated agent team, evals and reports.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": ["spec-driven", "knowledge-base", "agents", "evals"]
+    }
+  ]
+}

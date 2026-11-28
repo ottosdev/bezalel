@@ -48,8 +48,9 @@ Write `spec.md` from `<templates>/spec.md`, `version: 1`, `approved: false`.
 - **Screens:** describe in words. No layout: the prototype comes later.
 - **Gaps:** whatever the sources and the PRD do not answer becomes a
   question. Before asking, check the chunk summaries in every module index:
-  if a chunk answers it, cite it instead. Reuse open gaps from the PRD that this demand hits. Never pick an
-  answer for the user; you may suggest one, tagged `[inferred]`.
+  if a chunk answers it, cite it instead. Reuse open gaps from the PRD that
+  this demand hits. Never pick an answer for the user; you may suggest one,
+  tagged `[inferred]`.
 
 ## 2b. Knowledge demands (kind: knowledge)
 
@@ -93,8 +94,8 @@ The spec describes the change; the draft is written in the module itself.
 
 ## 5. Handoff and return
 
-Write `handoffs/NN-analyst.md` (next free `NN`), 300-500 tokens: spec
-version, what changed, open questions, risks, verdict.
+Write `handoffs/NN-analyst.md` from `<templates>/handoff.md` (next free
+`NN`): spec version, what changed, open questions, risks, verdict.
 
 Return to the caller, in `language.conversation`:
 - the spec file and version, and a 3-5 line summary of the scope;
@@ -107,8 +108,8 @@ Return to the caller, in `language.conversation`:
 
 - Approve the spec, or set `approved: true`.
 - Write outside `bezalel/work/NNNN-slug/`, except the PRD, status and
-  decision drafts of a knowledge demand. In other demands, if the knowledge base needs a
-  change, say so in your report: it becomes a knowledge demand.
+  decision drafts of a knowledge demand. In other demands, if the knowledge
+  base needs a change, say so in your report: it becomes a knowledge demand.
 - Translate a business rule, or rewrite a literal message.
 - Write code, a plan or a prototype.
 - Give a number to a future demand: name it without a number.

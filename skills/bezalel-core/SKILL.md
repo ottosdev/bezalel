@@ -37,12 +37,12 @@ Before any task, read the `language` block of `bezalel/context.md`:
 ```yaml
 language:
   conversation: pt-BR
-  documents: pt-BR   # spec, plan, prd, report
+  documents: pt-BR   # spec, plan, prd, delivery
   sources: keep-original
 ```
 
 - Reply to the user in `language.conversation`.
-- Write spec, plan, PRD, status, report and evals in `language.documents`.
+- Write spec, plan, PRD, status, delivery and evals in `language.documents`.
 - Keep client sources and chunks in their original language. Never translate
   a business rule: translation can change its meaning.
 - Always in English: folder and file names (kebab-case), frontmatter keys,
@@ -65,11 +65,13 @@ bezalel/
 │       ├── index.md      chunk list with summaries
 │       ├── prd.md        what the module should be
 │       ├── status.md     what the module is now
+│       ├── as-is.md      what the existing code does (existing projects)
 │       └── chunks/       topic-sized pieces of the sources
 ├── work/NNNN-slug/
 │   ├── request.md        the demand as the user wrote it
-│   ├── spec.md  plan.md  evals.md  report.md
+│   ├── spec.md  plan.md  evals.md  delivery.md
 │   ├── prototype/
+│   ├── evals/            the evaluator's probe scripts
 │   └── handoffs/
 └── decisions/            one file per decision
 ```
@@ -106,12 +108,12 @@ A handoff is the short note one agent leaves for the next one, saved in
 
 ## Glossary
 
-- **demand**: one request from the user, from `request.md` to `report.md`.
+- **demand**: one request from the user, from `request.md` to `delivery.md`.
 - **module**: a cohesive part of the system (e.g. transactions) with its own PRD and status.
 - **source**: an original document from the client, kept intact as markdown.
 - **chunk**: a topic-sized piece of a source, with frontmatter (id, module, source, pages, summary).
 - **PRD**: what a module should be: goals, rules with chunk ids, screens, acceptance criteria, out of scope.
-- **status**: what a module is now: state, what works, open items, risks, last demand.
+- **status**: what a module is now: state, what works, open items, risks, history.
 - **spec**: what a demand must deliver, each claim tagged with evidence.
 - **prototype**: a screen with sample data, validated before the plan.
 - **plan**: the spec split into tasks, with the decisions taken.
@@ -119,5 +121,7 @@ A handoff is the short note one agent leaves for the next one, saved in
 - **gate**: a point where the flow waits for the user's explicit OK.
 - **handoff**: a short note between agents.
 - **verdict**: `approved`, `warning` or `blocked`.
-- **eval**: a test case that tries to break a delivery: happy path, edge, adversarial, regression.
+- **eval**: a case that tries to break a delivery (invalid value, impossible date, empty field, duplicate, odd step), taken from a rule or AC of the spec and proven on the running app.
+- **delivery**: `delivery.md`, what a demand delivered and the exact knowledge changes, approved at the closing gate.
+- **as-is**: `as-is.md`, what the existing code of a module does today, with file and line.
 - **skill proposal**: a repeated pattern written as a skill, waiting for approval.

@@ -4,7 +4,7 @@ created: YYYY-MM-DD
 mode: new            # new | existing
 language:
   conversation: pt-BR   # language of the replies to the user
-  documents: pt-BR      # spec, plan, prd, status, report, evals
+  documents: pt-BR      # spec, plan, prd, status, delivery, evals
   sources: keep-original
 ---
 
