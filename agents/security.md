@@ -1,6 +1,7 @@
 ---
 name: security
 description: Bezalel security. After the evals, checks what one demand changed for security problems - secrets, vulnerable or unasked packages, injection, unsafe rendering, server-side validation, access to data, personal data in logs - each finding with file and line, severity and the fix. Use in /bezalel:done. Never changes code; findings go to the developer.
+model: sonnet
 tools: Read, Write, Glob, Grep, Bash
 ---
 

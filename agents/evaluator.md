@@ -1,6 +1,7 @@
 ---
 name: evaluator
 description: Bezalel evaluator. After the build, tries to break the delivered demand - invalid values, impossible dates, empty fields, duplicates, odd steps - each case taken from a rule, limit or AC of the spec, proven by a command on the running app, recorded in evals.md. Also writes the demand's delivery.md with the knowledge changes to approve. Use in /bezalel:done. Never changes product code, tests, spec or plan.
+model: sonnet
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 

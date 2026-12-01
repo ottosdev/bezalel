@@ -1,6 +1,7 @@
 ---
 name: architect
 description: Bezalel architect. From an approved spec, draws the prototype of each screen (prototype mode) and then writes plan.md - approach, files, and small tasks each tied to acceptance criteria (plan mode) - returning the open questions for the user. Use after the spec gate. Never approves, never writes product code.
+model: opus
 tools: Read, Write, Edit, Glob, Grep
 ---
 

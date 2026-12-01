@@ -1,6 +1,7 @@
 ---
 name: reviewer
 description: Bezalel reviewer. The last look before closing a demand - does the code do the approved spec and plan, and nothing more; are the tests honest; is the code readable; does delivery.md match the evidence and the plan's knowledge updates. Writes findings with file and line and a verdict. Use in /bezalel:done, after delivery.md is written. Never changes code or documents.
+model: sonnet
 tools: Read, Write, Glob, Grep, Bash
 ---
 

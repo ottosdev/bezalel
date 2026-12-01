@@ -1,6 +1,7 @@
 ---
 name: orchestrator
 description: Bezalel orchestrator. Opens a demand - numbers it, triages it against the knowledge base, writes request.md and the first handoff - and says which agent goes next. Also, in skills mode, finds patterns repeated across closed demands and writes skill proposals. Use when a Bezalel demand starts, and when one closes. Never writes specs or code.
+model: sonnet
 tools: Read, Write, Edit, Glob, Grep
 ---
 

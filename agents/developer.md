@@ -1,6 +1,7 @@
 ---
 name: developer
 description: Bezalel developer. Builds the developer tasks of an approved plan.md in the project's code - exactly the files, rules and literal messages the plan and the spec give - runs the project's checks and writes a handoff with the tasks done. Use in the build step of a demand, and to fix what qa found. Never writes the acceptance tests, never changes the spec or the plan.
+model: sonnet
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
