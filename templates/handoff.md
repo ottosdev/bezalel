@@ -17,8 +17,6 @@ one agent leaves for the next one.
   Never overwrite an earlier handoff: each step writes a new one.
 - 300 to 500 tokens. Link to files instead of copying them. No code, no
   test output pasted: cite the file, the command and the result in one line.
-- Frontmatter keys and values stay in English. Translate the section headings
-  and write the content in language.documents. Ids stay as they are.
 - tasks_done and tasks_open are the build record: the plan is never edited
   to track progress. A task is done only when its "Done when" is proven.
 - Drop a section that has nothing to say, except "Verdict".

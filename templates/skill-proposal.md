@@ -19,8 +19,6 @@ orchestrator in `skills` mode.
   generic advice, never a rule the spec or the decisions do not support.
 - Never more than ~80 lines inside the skill. No code blocks longer than 10
   lines: cite the file that is the example instead.
-- Frontmatter keys and values stay in English. The "Why" and "Evidence"
-  sections are in language.documents; the skill itself is in English.
 - Remove these comments once the file is filled.
 -->
 

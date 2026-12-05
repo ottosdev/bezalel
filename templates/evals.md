@@ -12,17 +12,10 @@ verdict: approved        # approved | warning | blocked
 <!--
 Template for bezalel/work/NNNN-slug/evals.md: the record of trying to break
 the delivered demand, written by the evaluator after the build.
-- Scope: the delivery only (the app the demand built). Evals of the Bezalel
-  agents themselves come later.
-- One file per demand. Each new round updates this file: add the round line,
-  change the "Result" of the cases it retried, never delete a case.
-- Every case comes from the spec: a rule, an AC, a limit, a message. A case
-  with no rule or AC behind it is a question, never an "escaped".
+- One file per demand. Each new round adds the round line and changes the
+  "Result" of the cases it retried; never delete a case.
 - Expected is the spec's literal text. Obtained is what a command or a step
   on the running app showed: never what the code "should" do.
-- Data is fake. Never a real person, a real credential or a production base.
-- Frontmatter keys and values stay in English. Translate the section headings
-  and write the content in language.documents. Ids stay as they are.
 - Drop a section that has nothing to say, except "Verdict".
 - Remove these comments once the file is filled.
 -->

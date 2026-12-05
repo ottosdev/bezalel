@@ -7,9 +7,6 @@ updated: YYYY-MM-DD
 <!--
 Template for bezalel/knowledge/modules/<module>/index.md: the chunk catalog
 of one module. Created on the first ingest or demand that touches the module.
-- Frontmatter keys stay in English.
-- Translate the section headings and write the content in language.documents.
-  Chunk ids and file names stay as they are.
 - Update it on every ingest: add rows, fix summaries. Never delete a row while
   its chunk file exists.
 - Summaries must be precise enough to pick a chunk without opening it.

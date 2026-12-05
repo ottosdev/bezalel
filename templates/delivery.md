@@ -17,8 +17,6 @@ written by the evaluator at closing, read by the user at the closing gate.
   case, a decision id. A claim with no evidence is [gap].
 - "Knowledge changes" lists exact changes, file by file. The caller applies
   them as written after the user's OK, and nothing else.
-- Frontmatter keys and values stay in English. Translate the section headings
-  and write the content in language.documents. Ids stay as they are.
 - Drop a section that has nothing to say, except "Verdict".
 - Remove these comments once the file is filled.
 -->
@@ -37,8 +35,8 @@ written by the evaluator at closing, read by the user at the closing gate.
 ## Tests and evals
 - Tests: {{N}} passing, {{N}} failing ({{command}}, {{handoff file}}).
 - ACs covered: {{N}} of {{N}}.
-- Evals: {{N}} cases, {{N}} caught, {{N}} escaped, in {{N}} rounds ([evals.md](evals.md)).
-- Security: {{N}} checks; findings {{N}} high, {{N}} medium, {{N}} low, fixed or accepted ({{handoff file}}).
+- Evals: {{N}} cases, {{N}} caught, {{N}} escaped, in {{N}} rounds ([evals.md](evals.md)); or `not run: {{reason}}`.
+- Security: {{N}} checks; findings {{N}} high, {{N}} medium, {{N}} low, fixed or accepted ({{handoff file}}); or `not run: {{reason}}`.
 
 ## Decisions taken
 - [{{id}} · {{title}}](../../decisions/{{file}}) ({{status}})

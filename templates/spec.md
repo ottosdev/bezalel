@@ -10,19 +10,10 @@ chunks: []               # every chunk id this spec cites
 
 <!--
 Template for bezalel/work/NNNN-slug/spec.md: what this demand must deliver.
-Written by the analyst. It is the pattern the delivery is built to.
-- Frontmatter keys stay in English. Translate the section headings and write
-  the content in language.documents. Ids stay as they are.
-- Every item has an evidence tag: [confirmed] (cite the chunk id, PRD id or
-  the user's answer with its date), [inferred] (say from what) or [gap]
-  (also listed under Open questions). Never invent a rule to close a gap.
-- Cite rules, never copy them: rule id + chunk id. Exact user-facing texts
-  (error messages, labels) are the exception: copy them literally from the
-  chunk, because the delivery must show them word for word.
-- Each acceptance criterion must be testable by someone who never read the
-  sources: concrete values, exact expected result.
-- Only what this demand delivers. The rest of the module goes to Out of scope.
-- Keep `chunks` equal to the ids cited in the body.
+Written by the analyst; the delivery is built to it.
+- Cite rules (rule id + chunk id), never copy them. Exact user-facing texts
+  are the exception: copy them literally from the chunk.
+- Only what this demand delivers; the rest of the module goes to Out of scope.
 - Remove these comments once the file is filled.
 -->
 

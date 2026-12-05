@@ -11,8 +11,7 @@ directory. Goal: leave the project with `bezalel/context.md`,
 
 ## 0. Load the rules
 
-Load the `bezalel-core` skill and follow it for the whole command: evidence
-tags, gates, language and the `bezalel/` folder contract.
+Load the `bezalel-core` skill.
 
 ## 1. Preflight
 
@@ -132,5 +131,3 @@ Tell the user, in the conversation language:
 - Install anything or run commands: in an existing project, read the code,
   never run it.
 - Copy a secret, or a value from `.env`, into any file.
-- Invent an answer the user did not give. Unknown is `[gap]`.
-- Mention or suggest Bezalel commands that do not exist yet.

@@ -11,8 +11,6 @@ language:
 <!--
 Template for bezalel/context.md. Filled by /bezalel:init. Every agent reads
 this file before any task.
-- Frontmatter keys stay in English. Never translate or rename them.
-- Translate the section headings and write the content in language.documents.
 - Tag every item: [confirmed] (user said it or a source shows it, cite it),
   [inferred] (deduced, say from what) or [gap] (unknown: also list it under
   Open gaps). Never invent an answer to fill a section.
