@@ -8,22 +8,9 @@ chunks: []               # every chunk id this PRD cites: [transactions-002]
 ---
 
 <!--
-Template for bezalel/knowledge/modules/<module>/prd.md: what the module
-should be. status.md says what it is now; the PRD never describes code.
-- Frontmatter keys stay in English. Never translate or rename them.
-- Translate the section headings and write the content in language.documents.
-  Chunk ids, rule ids (RL-01) and file names stay as they are.
-- Read modules/<module>/index.md first and open only the chunks you need.
+Template for bezalel/knowledge/modules/<module>/prd.md: what the module should
+be. status.md says what it is now; the PRD never describes code.
 - Cite, never copy: point to the rule id and the chunk that holds its text.
-  The chunk stays the single source; the PRD says what it means for the
-  module.
-- Tag every item: [confirmed] (a chunk or the user says it: cite the chunk id
-  or the user's words), [inferred] (deduced: say from what) or [gap]
-  (unknown: also list it under Open gaps). Never invent a requirement.
-- Before writing a [gap], check the chunk summaries in EVERY module index
-  (bezalel/knowledge/modules/*/index.md). If a chunk answers it, cite it,
-  even if it lives in another module.
-- Keep `chunks` in the frontmatter equal to the ids cited in the body.
 - Once approved, the PRD changes only through a knowledge demand.
 - Remove these comments once the file is filled.
 -->

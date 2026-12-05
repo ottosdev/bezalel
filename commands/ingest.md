@@ -11,8 +11,8 @@ project in the current working directory. The file is: `$ARGUMENTS`.
 
 ## 0. Load the rules
 
-Load the `bezalel-core` skill and follow it for the whole command. Read
-`bezalel/context.md` (language) and `bezalel/knowledge/index.md` (modules).
+Load the `bezalel-core` skill. Read `bezalel/context.md` (language) and
+`bezalel/knowledge/index.md` (modules).
 
 ## 1. Preflight
 
@@ -54,8 +54,8 @@ location (pages or section), estimated tokens, one-line summary.
 
 Cutting rules (see `${CLAUDE_PLUGIN_ROOT}/templates/chunk.md`):
 - Cut by topic first: one chapter, use case, rule or table per chunk.
-- Aim for 2-4k tokens. Split longer topics at a sub-topic boundary. Never
-  split a table, a numbered rule or a list.
+- A chunk is one topic, at most ~4k tokens, with no minimum. Split longer
+  topics at a sub-topic boundary. Never split a table, a numbered rule or a list.
 - A source under ~4k tokens becomes one chunk.
 - A topic that fits two modules goes to the main one and is listed as
   related in the other.
@@ -108,7 +108,7 @@ Tell the user, in the conversation language:
 - the source file written and the number of chunks per module;
 - new modules, related chunks and glossary terms added;
 - skipped parts and open gaps;
-- any chunk outside the 2-4k range, and why.
+- any chunk over ~4k tokens, and why.
 
 ## Never
 
@@ -116,4 +116,3 @@ Tell the user, in the conversation language:
 - Overwrite or delete a source or a chunk.
 - Create `prd.md` or `status.md`, or change a module state.
 - Write outside `bezalel/knowledge/`, or touch code.
-- Mention or suggest Bezalel commands that do not exist yet.

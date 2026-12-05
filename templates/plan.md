@@ -3,7 +3,7 @@ demand: NNNN-slug
 modules: []              # same as spec.md, main module first
 updated: YYYY-MM-DD
 version: 1               # +1 on every change after the user saw it
-prototype: pending       # pending | approved | none (none: the spec has no screens)
+prototype: pending       # pending | approved | none (none: no screens, or a quick demand)
 prototype_approved_on:   # YYYY-MM-DD, filled when the user approves the prototype
 approved: false          # true only after the user's explicit OK at the gate
 approved_on:             # YYYY-MM-DD, filled at the gate
@@ -12,15 +12,9 @@ chunks: []               # every chunk id this plan cites
 
 <!--
 Template for bezalel/work/NNNN-slug/plan.md: how this demand will be built.
-Written by the architect from an approved spec. The developer and qa build
+Written by the architect from an approved spec; the developer and qa build
 exactly this.
-- Frontmatter keys stay in English. Translate the section headings and write
-  the content in language.documents. Ids stay as they are.
-- Evidence tags as in the spec: [confirmed] (cite the spec, a chunk id or a
-  decision id), [inferred] (say from what) or [gap] (also under Open
-  questions). Never widen the scope of the spec.
 - Tasks are small: one task, one clear result. Ids T-01, T-02... in build order.
-- Every AC of the spec appears in at least one task and one test.
 - Paths: an existing file is written as it is; a file to create is marked `new`.
 - Cite rules and texts, never copy them. Product code never goes in the plan.
 - Remove these comments once the file is filled.

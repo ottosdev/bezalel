@@ -10,8 +10,6 @@ superseded_by:           # decision id, only when status is superseded
 
 <!--
 Template for bezalel/decisions/NNNN-slug.md: one recorded choice.
-- Frontmatter keys and values stay in English. Translate the section headings
-  and write the content in language.documents. Ids stay as they are.
 - One decision per file. Number: highest in bezalel/decisions/ + 1, or 0001.
 - A decision is the user's: quote their words. Never record as a decision
   something the user did not choose; that is a [gap].

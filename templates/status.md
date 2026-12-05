@@ -8,9 +8,6 @@ updated: YYYY-MM-DD
 <!--
 Template for bezalel/knowledge/modules/<module>/status.md: what the module
 is now. prd.md says what it should be; this file says how far it got.
-- Frontmatter keys and state values stay in English.
-- Translate the section headings and write the content in language.documents.
-  Requirement ids (TRA-R01), chunk ids and file names stay as they are.
 - Only what was verified goes here. "Done" needs evidence: the demand that
   delivered it and the file or test that shows it. A claim with no evidence
   is [gap], never "done".

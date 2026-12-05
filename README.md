@@ -28,13 +28,18 @@ What exists today:
   opens the demand, the `analyst` writes the spec, the `architect` draws the
   prototype and writes the plan, each with its gate. Then the `developer`
   writes the code task by task and the `qa` proves each acceptance criterion
-  with tests.
-- `/bezalel:done <NNNN>` (`commands/done.md`): the `evaluator` tries to break
-  the delivery, `security` checks what changed, the `reviewer` compares code,
-  spec, plan and `delivery.md`; fixes go back to the developer and qa, at
-  most 3 rounds before you decide. At the closing gate the knowledge base is
+  with tests. `--quick` skips the prototype (and, in `/bezalel:done`, the
+  evaluator and security) for small demands; `--deep` runs the `analyst` and
+  `architect` on `opus` instead of `sonnet`.
+- `/bezalel:done <NNNN>` (`commands/done.md`): when the demand writes or exposes data
+  or money, or changes authentication or access (or with `--full`), the `evaluator` tries to
+  break the delivery and `security` checks what changed. The `reviewer`
+  compares code, spec, plan and `delivery.md` in 1 round (up to 3 with
+  `--rounds 3`); fixes go back to the developer and qa. At the closing gate the knowledge base is
   updated, and the `orchestrator` proposes project skills from repeated
   patterns, which move to `.claude/skills/` only with your OK.
+- `references/`: knowledge-demand, knowledge-gate and skills-mode rules, read
+  only in those modes.
 - `templates/`: context, stack, knowledge index, chunk, module index, PRD,
   status, as-is, decision, request, spec, plan, handoff, evals, delivery and
   skill proposal.
@@ -70,18 +75,13 @@ Then, at the root of your project, run `/bezalel:init` (new or existing
 project), `/bezalel:ingest <file>` for each client document,
 `/bezalel:demand <what you need>`, and `/bezalel:done <NNNN>` when it is
 built. Older Claude Code versions, updating, uninstalling and using a local
-copy with `--plugin-dir`: see the playbook,
-[docs/playbook.html](docs/playbook.html).
+copy with `--plugin-dir`: see the guide, [docs/guia.html](docs/guia.html).
 
 ## Documents
 
 
 - [ROADMAP.md](ROADMAP.md): the official plan, phase by phase.
 - [CHANGELOG.md](CHANGELOG.md): every approved file, in order.
-- [docs/storybook/index.html](docs/storybook/index.html): the storybook tells
-  and explains, one page at a time: a demo of a real session, the concepts
-  behind it (SDD, SDLC and the theory behind each piece), the flow and the
-  plan. The roadmap is the source of truth.
-- [docs/playbook.html](docs/playbook.html): the playbook is for doing:
-  install, first steps, what to do in each situation, how to answer the
-  gates, the closing checklist and how to publish a version.
+- [docs/guia.html](docs/guia.html): the one guide, in pt-BR: how to install
+  and use Bezalel, what each command and agent does, what inspired it and the
+  theory behind it.

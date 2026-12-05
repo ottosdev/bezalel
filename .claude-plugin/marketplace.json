@@ -11,7 +11,7 @@
       "name": "bezalel",
       "source": "./",
       "description": "Spec-driven development from problem to delivered system: knowledge base, gated agent team, evals and reports.",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "license": "MIT",
       "keywords": ["spec-driven", "knowledge-base", "agents", "evals"]
     }

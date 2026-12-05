@@ -1,0 +1,36 @@
+| grupo | arquivo | sessão (descrição) | frontmatter | arquivo inteiro | cruzado (palavras) | linhas |
+|---|---|---:|---:|---:|---:|---:|
+| skills | skills/bezalel-core/SKILL.md | 86 | 86 | 1511 | 1232 | 127 |
+| commands | commands/demand.md | 71 | 82 | 1753 | 1535 | 154 |
+| commands | commands/done.md | 65 | 76 | 1352 | 1165 | 123 |
+| commands | commands/ingest.md | 40 | 50 | 1212 | 1036 | 119 |
+| commands | commands/init.md | 44 | 55 | 1594 | 1333 | 136 |
+| agents | agents/analyst.md | 96 | 108 | 1473 | 1267 | 117 |
+| agents | agents/architect.md | 85 | 97 | 1451 | 1275 | 121 |
+| agents | agents/developer.md | 99 | 113 | 1312 | 1204 | 104 |
+| agents | agents/evaluator.md | 109 | 124 | 1236 | 1101 | 102 |
+| agents | agents/orchestrator.md | 94 | 106 | 1304 | 1104 | 119 |
+| agents | agents/qa.md | 97 | 111 | 1244 | 1158 | 105 |
+| agents | agents/reviewer.md | 99 | 112 | 974 | 842 | 88 |
+| agents | agents/security.md | 94 | 107 | 1044 | 902 | 91 |
+| templates | templates/as-is.md | 0 | 52 | 550 | 455 | 54 |
+| templates | templates/chunk.md | 0 | 109 | 361 | 297 | 30 |
+| templates | templates/context.md | 0 | 61 | 399 | 334 | 50 |
+| templates | templates/decision.md | 0 | 110 | 458 | 386 | 46 |
+| templates | templates/delivery.md | 0 | 74 | 642 | 515 | 62 |
+| templates | templates/evals.md | 0 | 89 | 785 | 722 | 65 |
+| templates | templates/handoff.md | 0 | 155 | 636 | 567 | 58 |
+| templates | templates/knowledge-index.md | 0 | 24 | 400 | 329 | 40 |
+| templates | templates/module-index.md | 0 | 34 | 394 | 334 | 44 |
+| templates | templates/plan.md | 0 | 132 | 767 | 689 | 73 |
+| templates | templates/prd.md | 0 | 86 | 722 | 646 | 69 |
+| templates | templates/request.md | 0 | 82 | 480 | 403 | 44 |
+| templates | templates/skill-proposal.md | 0 | 80 | 550 | 454 | 56 |
+| templates | templates/spec.md | 0 | 91 | 890 | 771 | 82 |
+| templates | templates/stack.md | 0 | 5 | 453 | 396 | 51 |
+| templates | templates/status.md | 0 | 50 | 502 | 432 | 53 |
+| **skills** | total | 86 | 86 | 1511 | 1232 | 127 |
+| **commands** | total | 220 | 263 | 5911 | 5069 | 532 |
+| **agents** | total | 773 | 878 | 10038 | 8853 | 847 |
+| **templates** | total | 0 | 1234 | 8989 | 7730 | 877 |
+| **tudo** | total | 1079 | 2461 | 26449 | 22884 | 2383 |

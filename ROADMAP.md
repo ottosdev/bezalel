@@ -1,7 +1,8 @@
 # Bezalel Roadmap
 
 Source of truth for building the Bezalel plugin. Derived once from
-`docs/storybook.html` (v0.5, 2026-11-26). From now on, this file wins.
+`docs/storybook.html` (v0.5, 2026-11-26; now in `_to_delete/docs/`, replaced by
+`docs/guia.html`). From now on, this file wins.
 
 ## How to use
 

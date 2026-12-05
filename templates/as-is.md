@@ -14,8 +14,6 @@ code of one module does today, read by /bezalel:init in an existing project.
 - Every line cites a file and, when it helps, a line: `src/app/page.tsx:12`.
   Something seen only by name (a folder, a route) is [inferred].
 - Never paste code. One line per behavior, rule or table.
-- Frontmatter keys stay in English. Translate the section headings and write
-  the content in language.documents. File paths stay as they are.
 - Drop a section that has nothing to say. "Nothing found" is valid.
 - Remove these comments once the file is filled.
 -->

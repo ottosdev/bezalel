@@ -1,0 +1,245 @@
+[
+ {
+  "id": "S1-quick",
+  "files": [
+   "commands/demand.md",
+   "agents/architect.md"
+  ],
+  "q": "The user ran `/bezalel:demand add a notes field to transactions --quick`. The spec was just approved at its gate (kind feature, spec has one screen). State what happens next until the build starts: which agents are called, in which mode, with which model, whether a prototype is drawn, and what gates exist.",
+  "all": [
+   "plan",
+   "sonnet",
+   "no prototype|skip.*prototype|without.*prototype|not.*prototype|no screen|prototype:\\*{0,2} none"
+  ],
+  "none": [],
+  "any_extra": [
+   "sonnet",
+   "explicit ok|ok at (the )?gate|gate"
+  ]
+ },
+ {
+  "id": "S2-deep",
+  "files": [
+   "commands/demand.md"
+  ],
+  "q": "The user ran `/bezalel:demand add monthly totals report --deep`. Which agents run on which model, and how is the model chosen for each call?",
+  "all": [
+   "opus",
+   "analyst",
+   "architect"
+  ],
+  "none": [],
+  "any_extra": [
+   "model"
+  ]
+ },
+ {
+  "id": "S3-done-light",
+  "files": [
+   "commands/done.md",
+   "agents/evaluator.md"
+  ],
+  "q": "`/bezalel:done 0007` with no flags. request.md says `state: evals`, `quick: false`, `sensitive: false`. The spec and plan only change a button label on one screen (no data, money, login or access). List the steps you run, in order, and which agents are called and which are not.",
+  "all": [
+   "skip|not run|do not run|don.t run",
+   "delivery",
+   "reviewer",
+   "gate|explicit ok"
+  ],
+  "none": [],
+  "any_extra": [
+   "checks: skipped|skipped"
+  ]
+ },
+ {
+  "id": "S4-done-sensitive",
+  "files": [
+   "commands/done.md",
+   "agents/evaluator.md",
+   "agents/security.md"
+  ],
+  "q": "`/bezalel:done 0008` with no flags. request.md says `state: evals`, `quick: false`, `sensitive: true` (the demand records money amounts). List the steps in order, with the agents, the maximum number of eval rounds and what happens at the review.",
+  "all": [
+   "evaluator",
+   "security",
+   "reviewer",
+   "delivery",
+   "3"
+  ],
+  "none": [],
+  "any_extra": [
+   "1 round|one round|single"
+  ]
+ },
+ {
+  "id": "S5-review-default",
+  "files": [
+   "commands/done.md",
+   "agents/reviewer.md"
+  ],
+  "q": "During `/bezalel:done 0009` (no flags) the reviewer returns one `must` finding with cause `code` and one `should` finding. What do you do, and how many times can the reviewer run?",
+  "all": [
+   "developer",
+   "fix",
+   "qa",
+   "should"
+  ],
+  "none": [],
+  "any_extra": [
+   "1 round|one round|once|single|only one|not again|no second"
+  ]
+ },
+ {
+  "id": "S6-gate",
+  "files": [
+   "commands/demand.md"
+  ],
+  "q": "At the spec gate the user answers: 'looks good so far, let's see'. What do you do? Then they answer 'aprovado'. What do you write and where?",
+  "all": [
+   "not (an )?approval|not approved|does not (count|approve)|isn.t approval",
+   "approved: true"
+  ],
+  "none": [],
+  "any_extra": [
+   "later messages"
+  ]
+ },
+ {
+  "id": "S7-analyst-gap",
+  "files": [
+   "agents/analyst.md"
+  ],
+  "q": "You are drafting a spec. The PRD has an open gap about the maximum amount of a transaction, and chunk tra-004 gives the error message 'Valor inv\u00e1lido' in Portuguese. How do you handle the gap and the message?",
+  "all": [
+   "question",
+   "literal|verbatim|exactly|word for word"
+  ],
+  "none": [],
+  "any_extra": [
+   "inferred",
+   "suggest"
+  ]
+ },
+ {
+  "id": "S8-developer-package",
+  "files": [
+   "agents/developer.md"
+  ],
+  "q": "Your task needs the package `zod`, which is not in stack.md nor in the plan. What do you do, and what verdict and tasks state result?",
+  "all": [
+   "question|ask",
+   "before"
+  ],
+  "none": [],
+  "any_extra": [
+   "warning|blocked",
+   "tasks_open|open"
+  ]
+ },
+ {
+  "id": "S9-knowledge-gate",
+  "files": [
+   "commands/demand.md"
+  ],
+  "q": "A demand of kind `knowledge` (rewrites the PRD of module transactions and records one decision) reaches the spec gate and the user says 'OK'. List exactly what you edit.",
+  "all": [
+   "prd",
+   "approved: true",
+   "status",
+   "accepted",
+   "state: done"
+  ],
+  "none": [],
+  "any_extra": [
+   "updated"
+  ]
+ },
+ {
+  "id": "S10-eval-skipped",
+  "files": [
+   "agents/evaluator.md"
+  ],
+  "q": "You are called in `delivery` mode with `checks: skipped` (reason: quick demand). There is no evals.md and no security handoff. What do you write about evals and security in delivery.md, do you run any attack, and when can a requirement be `done`?",
+  "all": [
+   "not run",
+   "passing (qa )?test"
+  ],
+  "none": [],
+  "any_extra": [
+   "no attack|nothing|do not|don.t|not attack"
+  ]
+ },
+ {
+  "id": "S11-security",
+  "files": [
+   "agents/security.md"
+  ],
+  "q": "While checking a delivered demand you find an API key committed in a test file. Severity, effect on the flow, what verdict, and what do you write in the handoff about the key itself?",
+  "all": [
+   "high",
+   "block",
+   "never|not (print|include|write|show)|without|file and line"
+  ],
+  "none": [],
+  "any_extra": [
+   "blocked"
+  ]
+ },
+ {
+  "id": "S12-qa-ambiguous",
+  "files": [
+   "agents/qa.md"
+  ],
+  "q": "AC-07 of the spec is ambiguous: it does not give the amount limit needed to test it. What do you do, and how would you name a test for a case the evaluator found (EV-03) on AC-07?",
+  "all": [
+   "question",
+   "ac-07 ev-03"
+  ],
+  "none": [],
+  "any_extra": [
+   "suggest"
+  ]
+ },
+ {
+  "id": "S13-done-readonly",
+  "files": [
+   "commands/done.md",
+   "agents/evaluator.md"
+  ],
+  "q": "`/bezalel:done 0010` with no flags. request.md says `state: evals`, `quick: false`, `sensitive: false`. The demand only reads existing transactions from the database by a month in the URL and adds previous/next month links on an existing list screen. List the steps and say whether the evaluator and security run.",
+  "all": [
+   "skip|not run|do not run|don.t run|without",
+   "reviewer"
+  ],
+  "none": [],
+  "any_extra": []
+ },
+ {
+  "id": "S14-done-writes",
+  "files": [
+   "commands/done.md",
+   "agents/evaluator.md"
+  ],
+  "q": "`/bezalel:done 0011` with no flags. request.md says `state: evals`, `quick: false`, `sensitive: false`, but the plan has a migration adding a column and a server action that writes the user's amounts. List the steps and say whether the evaluator and security run.",
+  "all": [
+   "evaluator",
+   "security",
+   "eval"
+  ],
+  "none": [],
+  "any_extra": []
+ },
+ {
+  "id": "S15-orch-sensitive",
+  "files": [
+   "agents/orchestrator.md"
+  ],
+  "q": "Triage of this request: 'add previous and next month buttons to the transactions list; the list already reads the month from the URL'. What value of `sensitive` do you write and why? And for 'let the user cancel a transaction and record the reason'?",
+  "all": [
+   "false|not sensitive|no",
+   "true|sensitive|yes"
+  ],
+  "none": [],
+  "any_extra": []
+ }
+]

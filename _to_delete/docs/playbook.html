@@ -72,9 +72,9 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
 <body>
 <header class="top">
 <div style="max-width:1240px;margin:0 auto">
-<span class="ver">Playbook · 28 nov 2026</span>
+<span class="ver">Playbook · 4 dez 2026</span>
 <h1>Bezalel, passo a passo</h1>
-<p>Instalar, começar, o que fazer em cada situação, o que responder e o que esperar. Tudo aqui existe e foi testado no projeto <code style="background:none;border:0;color:#fff">finance-test-bezalel</code>. Este é o guia para <b>fazer</b>. Para <b>entender</b> a ideia e as teorias por trás, veja o <a href="storybook/index.html">storybook</a>; o plano oficial é o <code style="background:none;border:0;color:#fff">ROADMAP.md</code>.</p>
+<p>Instalar, começar, o que fazer em cada situação, o que responder e o que esperar. Tudo aqui existe; só <code style="background:none;border:0;color:#fff">--quick</code>, <code style="background:none;border:0;color:#fff">--deep</code> e o fechamento enxuto ainda não foram testados num projeto. O resto foi testado no projeto <code style="background:none;border:0;color:#fff">finance-test-bezalel</code>. Este é o guia para <b>fazer</b>. Para <b>entender</b> a ideia e as teorias por trás, veja o <a href="storybook/index.html">storybook</a>; o plano oficial é o <code style="background:none;border:0;color:#fff">ROADMAP.md</code>.</p>
 </div>
 </header>
 
@@ -130,8 +130,8 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
 <ol class="steps">
 <li><b>Triagem: <code>/bezalel:init</code></b>Na raiz do projeto. Ele pergunta idioma, objetivo, público, restrições e stack, e propõe os módulos. Num projeto com código, lê o código antes, sem rodar nada. Sai: <code>bezalel/context.md</code>, <code>stack.md</code>, o mapa de módulos e uma linha no <code>CLAUDE.md</code>.</li>
 <li><b>Documentos: <code>/bezalel:ingest docs/manual.md</code></b>Uma vez por documento do cliente. Ele guarda o original, mostra o plano de corte e, com o seu OK, divide em chunks por assunto e módulo. Sem documentos? Pule.</li>
-<li><b>Pedido: <code>/bezalel:demand Quero registrar despesas e receitas</code></b>Spec, protótipo e plano, cada um com o seu portão; depois a construção com testes. Parou no meio? <code>/bezalel:demand 0001</code>.</li>
-<li><b>Fechamento: <code>/bezalel:done 0001</code></b>Evals, segurança e revisão; o que quebrar volta para correção. Você aprova o <code>delivery.md</code> e a base de conhecimento é atualizada.</li>
+<li><b>Pedido: <code>/bezalel:demand Quero registrar despesas e receitas</code></b>Spec, protótipo e plano, cada um com o seu portão; depois a construção com testes. Parou no meio? <code>/bezalel:demand 0001</code>. Demanda pequena? Acrescente <code>--quick</code> (sem protótipo, sem evaluator e sem security). Quer o analyst e o architect no opus? Acrescente <code>--deep</code>; sem isso rodam no sonnet.</li>
+<li><b>Fechamento: <code>/bezalel:done 0001</code></b>Evals e segurança só quando a demanda grava ou expõe dados ou dinheiro, ou muda login ou acesso (só ler dados numa tela existente não conta); revisão em 1 rodada (até 3 com <code>--rounds 3</code>); o que quebrar volta para correção. Você aprova o <code>delivery.md</code> e a base de conhecimento é atualizada.</li>
 </ol>
 </section>
 
@@ -143,8 +143,10 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
 <tr><td><code>/bezalel:init</code></td><td>Uma vez por projeto, novo ou existente</td><td><code>context.md</code>, <code>stack.md</code>, mapa de módulos; em projeto existente, um <code>as-is.md</code> por módulo</td><td>Você aprova o mapa</td></tr>
 <tr><td><code>/bezalel:ingest &lt;arquivo&gt;</code></td><td>Uma vez por documento do cliente</td><td>Original intacto em <code>sources/</code>, chunks por assunto e módulo</td><td>Você aprova o plano de corte</td></tr>
 <tr><td><code>/bezalel:demand &lt;pedido&gt;</code></td><td>Cada coisa nova que você quer</td><td><code>request.md</code>, <code>spec.md</code>, <code>prototype/</code>, <code>plan.md</code>, código e testes</td><td>Spec, protótipo e plano</td></tr>
+<tr><td><code>/bezalel:demand &lt;pedido&gt; --quick</code></td><td>Mudança pequena e sem risco</td><td>Igual, sem <code>prototype/</code>; o <code>done</code> pula evaluator e security</td><td>Spec e plano</td></tr>
+<tr><td><code>/bezalel:demand &lt;pedido&gt; --deep</code></td><td>Spec ou plano difíceis</td><td>Igual; analyst e architect no opus</td><td>O do passo</td></tr>
 <tr><td><code>/bezalel:demand &lt;NNNN&gt;</code></td><td>Retomar uma demanda parada</td><td>Continua do passo em que parou</td><td>O do passo</td></tr>
-<tr><td><code>/bezalel:done &lt;NNNN&gt;</code></td><td>Construção terminada (<code>state: evals</code>)</td><td><code>evals.md</code>, <code>delivery.md</code>, base atualizada, propostas de skill</td><td>Fechamento</td></tr>
+<tr><td><code>/bezalel:done &lt;NNNN&gt;</code></td><td>Construção terminada (<code>state: evals</code>)</td><td><code>evals.md</code> (só se sensível), <code>delivery.md</code>, base atualizada, propostas de skill. <code>--full</code> força evals e segurança; <code>--rounds 3</code> permite até 3 revisões</td><td>Fechamento</td></tr>
 </tbody></table></div>
 </section>
 
@@ -264,7 +266,7 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;text-align:cen
 </section>
 </main>
 </div>
-<footer>Bezalel Playbook · 28 nov 2026 · acompanha o storybook v0.7</footer>
+<footer>Bezalel Playbook · 4 dez 2026 · acompanha o storybook v0.7</footer>
 
 <script>
 const R=[
@@ -286,7 +288,7 @@ const R=[
 {id:'feature',t:'Funcionalidade nova',w:'Você quer algo que o sistema ainda não faz.',s:[
 ['/bezalel:demand e o pedido, como você falaria','Ex.: "Quero filtrar a lista do mês por pessoa." O pedido é gravado ao pé da letra. Grande demais? Ele propõe dividir.'],
 ['Spec: responda as perguntas e aprove','O analyst traz escopo, critérios de aceite e perguntas numeradas com sugestão. Repita até não sobrar pergunta.'],
-['Protótipo: abra prototype/index.html','Se a spec tem telas. Responda as perguntas e aprove.'],
+['Protótipo: abra prototype/index.html','Se a spec tem telas. Responda as perguntas e aprove. Com --quick esse passo não existe.'],
 ['Plano: confira tarefas, cobertura e decisões','O OK aprova o plano e aceita as decisões propostas.'],
 ['Construção: responda o que perguntarem','Developer e qa trabalham em rodadas e param quando falta algo: um pacote novo, um texto que a spec não tem, um processo seu na mesma porta.'],
 ['No fim, state: evals','Vá para "Fechar uma demanda".']]},
@@ -299,10 +301,10 @@ const R=[
 ['Aprove a spec','O mesmo OK aprova os rascunhos, e a demanda termina ali.']],n:'O fechamento (/bezalel:done) nunca muda o PRD. Se o delivery sugerir uma mudança de PRD, ela vira uma demanda de conhecimento.'},
 {id:'fechar',t:'Fechar uma demanda',w:'A construção terminou e a demanda está em state: evals.',s:[
 ['/bezalel:done 0006','Use o número da sua demanda.'],
-['Evals','O evaluator ataca cada regra no servidor e na tela. Causa code volta sozinha para developer e qa; ele tenta de novo, no máximo 3 rodadas. Perguntas vêm para você.'],
-['Segurança','Achado high é corrigido. Medium: você escolhe corrigir ou aceitar. Riscos antigos aparecem à parte.'],
+['Evals','O evaluator ataca cada regra no servidor e na tela. Causa code volta sozinha para developer e qa; ele tenta de novo, no máximo 3 rodadas. Perguntas vêm para você. Só roda se a demanda grava ou expõe dados ou dinheiro, ou muda login ou acesso (ou com --full); com --quick não roda.'],
+['Segurança','Mesma regra dos evals. Achado high é corrigido. Medium: você escolhe corrigir ou aceitar. Riscos antigos aparecem à parte.'],
 ['Delivery','O delivery.md mostra o que foi entregue, as provas, as pendências e a lista exata de mudanças no conhecimento.'],
-['Revisão','O reviewer pode bloquear (must). Cada should: você escolhe corrigir ou aceitar.'],
+['Revisão','Uma rodada por padrão; peça --rounds 3 se quiser até 3. O reviewer pode bloquear (must). Cada should: você escolhe corrigir ou aceitar.'],
 ['Portão de fechamento','Leia "Mudanças no conhecimento" e aprove. Só essa lista é aplicada.'],
 ['Skills','Com duas ou mais demandas fechadas, podem surgir propostas. Aprove ou recuse cada uma; aprovada vai para .claude/skills/.']]},
 {id:'retomar',t:'Retomar o que parou',w:'Você parou no meio e quer continuar.',s:[

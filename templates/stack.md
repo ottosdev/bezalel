@@ -5,9 +5,6 @@ updated: YYYY-MM-DD
 <!--
 Template for bezalel/stack.md. Filled by /bezalel:init. Read by the agents
 that plan, build and test.
-- Frontmatter keys stay in English.
-- Translate the section headings and write the content in language.documents.
-  Technology names, versions and commands stay as they are.
 - Tag every choice: [confirmed] (user chose it or the code shows it, cite it),
   [inferred] (deduced, say from what) or [gap] (unknown: ask the user).
 - When the user says "suggest one", write the suggestion as [inferred] with

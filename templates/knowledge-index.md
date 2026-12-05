@@ -6,8 +6,6 @@ modules_approved: false   # true only after the user approves the module map
 <!--
 Template for bezalel/knowledge/index.md: the module map of the project.
 Filled by /bezalel:init. Always the first file read when looking for knowledge.
-- Frontmatter keys stay in English.
-- Translate the section headings and write the content in language.documents.
 - Module folder names are English kebab-case (transactions). The Name column
   is the display name in language.documents (Lançamentos).
 - Tag every module: [confirmed] (user named it or a source shows it, cite it),

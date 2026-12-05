@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bezalel: guia de uso</title>
+<meta name="description" content="Plugin do Claude Code para desenvolvimento guiado por especificação. Como instalar, usar, o que cada comando faz e a teoria por trás.">
+<style>
+:root{
+  --paper:#F5F6F8; --ink:#14183A; --muted:#575D78; --rule:#D3D8E3; --tint:#E7EBF6;
+  --blue:#27408B; --scarlet:#B42318;
+  --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--blue);text-underline-offset:3px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:3px}
+code{font:.88em var(--mono);background:var(--tint);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+pre{margin:0;font:15px/1.55 var(--mono);overflow-x:auto}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(1.7rem,3.4vw,2.3rem);font-weight:600}
+h3{font-size:1.25rem;font-weight:600}
+p{margin:0 0 1em;max-width:68ch}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+
+/* topo */
+.bar{position:sticky;top:0;z-index:5;background:rgba(245,246,248,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.bar .wrap{display:flex;align-items:center;gap:22px;height:52px;overflow-x:auto;white-space:nowrap}
+.brand{font:600 1.15rem var(--serif);color:var(--ink);text-decoration:none;margin-right:auto}
+.bar a:not(.brand){font-size:.92rem;color:var(--muted);text-decoration:none}
+.bar a:not(.brand):hover{color:var(--ink)}
+
+/* abertura */
+.hero{padding:clamp(32px,6vw,64px) 0 clamp(28px,5vw,48px)}
+.hero h1{font-size:clamp(2.2rem,5.2vw,3.7rem);font-weight:600;max-width:19ch;letter-spacing:-.02em}
+.lead{font-size:clamp(1.08rem,1.6vw,1.25rem);color:var(--muted);max-width:56ch;margin:22px 0 28px}
+.install{display:flex;align-items:stretch;max-width:640px;border:1px solid var(--ink);border-radius:6px;background:#fff}
+.install pre{flex:1;padding:12px 14px;white-space:nowrap;font-size:14px}
+.install button{border:0;border-left:1px solid var(--ink);background:var(--ink);color:#fff;font:600 .9rem var(--sans);padding:0 18px;cursor:pointer;border-radius:0 5px 5px 0}
+.install button:hover{background:var(--blue)}
+.note{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+
+/* trilho da demanda */
+.trackbox{margin-top:clamp(34px,6vw,56px)}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.modes button{font:500 .93rem var(--sans);padding:8px 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--ink);color:#fff}
+.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,1fr);border-top:2px solid var(--ink)}
+.track li{position:relative;padding:14px 10px 0 0;font-size:.9rem;line-height:1.35;transition:opacity .25s}
+.track li b{display:block;font-weight:600}
+.track li span{color:var(--muted);font-size:.82rem}
+.track li.gate::after{content:"";position:absolute;top:-2px;right:6px;width:4px;height:26px;background:var(--scarlet)}
+.track li.gate{padding-right:18px}
+.track[data-mode=normal] li:not([data-in~=normal]),
+.track[data-mode=sensivel] li:not([data-in~=sensivel]),
+.track[data-mode=quick] li:not([data-in~=quick]){opacity:.32}
+.track[data-mode=normal] li:not([data-in~=normal]) b,
+.track[data-mode=sensivel] li:not([data-in~=sensivel]) b,
+.track[data-mode=quick] li:not([data-in~=quick]) b{text-decoration:line-through}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.legend{display:flex;gap:10px;align-items:flex-start;margin:20px 0 0;font-size:.95rem;color:var(--muted);max-width:none}
+.legend i{flex:none;width:4px;height:20px;background:var(--scarlet);margin-top:3px}
+#modenote{margin:6px 0 0;max-width:72ch;color:var(--ink)}
+
+/* seções */
+section{padding:clamp(44px,7vw,84px) 0;border-top:1px solid var(--rule)}
+.intro{color:var(--muted);margin:14px 0 34px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;max-width:68ch}
+.steps li{counter-increment:s;position:relative;padding:0 0 26px 52px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:34px;height:34px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:600 .95rem var(--sans)}
+.steps li::after{content:"";position:absolute;left:16.5px;top:36px;bottom:6px;width:1.5px;background:var(--rule)}
+.steps li:last-child::after{display:none}
+.steps b{display:block;font-weight:600}
+.cmd{padding:26px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:8px clamp(20px,4vw,48px)}
+.cmd:first-of-type{border-top:2px solid var(--ink)}
+.cmd h3{font:600 1.02rem var(--mono);overflow-wrap:anywhere}
+.cmd .when{color:var(--muted);font-size:.93rem;margin:6px 0 0}
+.cmd p{margin:0 0 .7em}
+.cmd .gatep{padding-left:12px;border-left:3px solid var(--scarlet)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td:first-child{white-space:nowrap}
+.tw{overflow-x:auto}
+.tree{background:var(--ink);color:#E7EBF6;border-radius:6px;padding:20px 22px;font-size:13px;align-self:start}
+.tree em{color:#9FB2E8;font-style:normal}
+dl{margin:0;max-width:68ch}
+dt{font-weight:600;margin-top:18px}
+dd{margin:2px 0 0;color:var(--muted)}
+ul.plain{margin:0 0 1em;padding-left:1.2em;max-width:68ch}
+ul.plain li{margin:.35em 0}
+footer{border-top:1px solid var(--rule);padding:36px 0 56px;color:var(--muted);font-size:.92rem}
+footer p{max-width:none}
+
+@media (max-width:860px){
+  .track{grid-template-columns:1fr;border-top:0;border-left:2px solid var(--ink)}
+  .track li{padding:10px 0 10px 16px}
+  .track li.gate::after{top:8px;left:-4px;right:auto;width:6px;height:22px}
+  .track li.gate{padding-right:0}
+  .cols,.cmd{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track li{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#topo">Bezalel</a>
+    <a href="#comecar">Começar</a>
+    <a href="#comandos">Comandos</a>
+    <a href="#equipe">Equipe</a>
+    <a href="#projeto">Pasta bezalel</a>
+    <a href="#regras">Regras</a>
+    <a href="#situacoes">Situações</a>
+    <a href="#teoria">Teoria</a>
+  </div>
+</header>
+
+<main id="topo">
+<div class="wrap">
+
+<div class="hero">
+  <h1>Construa exatamente o que foi especificado.</h1>
+  <p class="lead">Bezalel é um plugin do Claude Code. Ele leva um pedido até a entrega com um time de agentes, escreve a especificação antes do código e para para esperar o seu OK onde um erro custa mais caro para desfazer.</p>
+  <div class="install">
+    <pre id="inst">/plugin install bezalel --marketplace ottosdev/bezalel</pre>
+    <button type="button" id="copy">Copiar</button>
+  </div>
+  <p class="note">Requer Claude Code com login feito. Depois de instalar, reinicie o Claude Code.</p>
+
+  <div class="trackbox">
+    <div class="modes" role="group" aria-label="Tipo de demanda">
+      <button type="button" data-mode="normal" aria-pressed="true">Demanda comum</button>
+      <button type="button" data-mode="sensivel" aria-pressed="false">Demanda sensível</button>
+      <button type="button" data-mode="quick" aria-pressed="false">Com --quick</button>
+    </div>
+    <ol class="track" id="track" data-mode="normal" aria-label="Caminho de uma demanda">
+      <li data-in="normal sensivel quick"><b>Pedido</b><span>orchestrator</span></li>
+      <li class="gate" data-in="normal sensivel quick"><b>Spec</b><span>analyst</span></li>
+      <li class="gate" data-in="normal sensivel"><b>Protótipo</b><span>architect</span></li>
+      <li class="gate" data-in="normal sensivel quick"><b>Plano</b><span>architect</span></li>
+      <li data-in="normal sensivel quick"><b>Construção</b><span>developer e qa</span></li>
+      <li data-in="sensivel"><b>Evals</b><span>evaluator</span></li>
+      <li data-in="sensivel"><b>Segurança</b><span>security</span></li>
+      <li data-in="normal sensivel quick"><b>Revisão</b><span>reviewer</span></li>
+      <li class="gate" data-in="normal sensivel quick"><b>Entrega</b><span>delivery.md</span></li>
+    </ol>
+    <p class="legend"><i></i>A barra vermelha marca um portão: o Bezalel para e só segue com o seu OK explícito.</p>
+    <p id="modenote"></p>
+  </div>
+</div>
+
+</div>
+
+<section id="comecar">
+<div class="wrap">
+  <h2>Do zero à primeira entrega</h2>
+  <p class="intro">Quatro passos, na raiz do projeto. Funciona com projeto novo ou com código já escrito.</p>
+  <ol class="steps">
+    <li><b>Instale e reinicie.</b>Rode o comando do topo da página. Digite <code>/bezalel:</code> e confira os quatro comandos: <code>init</code>, <code>ingest</code>, <code>demand</code> e <code>done</code>.</li>
+    <li><b>Faça a triagem.</b>Rode <code>/bezalel:init</code>. Responda idioma, objetivo, stack e módulos. Aprove o mapa de módulos.</li>
+    <li><b>Traga os documentos do cliente, se houver.</b>Rode <code>/bezalel:ingest docs/manual.md</code> para cada um. Sem documentos, pule.</li>
+    <li><b>Peça e feche.</b>Rode <code>/bezalel:demand Quero registrar despesas e receitas</code>, responda as perguntas e aprove cada portão. Quando a construção terminar, rode <code>/bezalel:done 0001</code>.</li>
+  </ol>
+  <p>O Bezalel nunca faz commit. Faça o seu ao fim de cada demanda fechada.</p>
+</div>
+</section>
+
+<section id="comandos">
+<div class="wrap">
+  <h2>O que cada comando faz</h2>
+  <p class="intro">São quatro. Os agentes trabalham por trás deles; só o comando fala com você.</p>
+
+  <div class="cmd">
+    <div><h3>/bezalel:init</h3><p class="when">Uma vez por projeto, novo ou existente.</p></div>
+    <div>
+      <p>Pergunta, em blocos curtos: idioma, objetivo e público, stack, restrições, layout, documentação e módulos. O que você não souber vira lacuna registrada, nunca um palpite. Num projeto com código, lê o código antes, sem rodar nada, e escreve um <code>as-is.md</code> por módulo.</p>
+      <p>Escreve <code>bezalel/context.md</code>, <code>stack.md</code>, o mapa de módulos e uma linha no <code>CLAUDE.md</code>.</p>
+      <p class="gatep">Portão: você aprova o resumo e o mapa de módulos.</p>
+    </div>
+  </div>
+
+  <div class="cmd">
+    <div><h3>/bezalel:ingest &lt;arquivo&gt;</h3><p class="when">Uma vez por documento do cliente.</p></div>
+    <div>
+      <p>Aceita Markdown, texto, HTML e PDF. Para Word, exporte antes. Guarda o original intacto em <code>sources/</code>, mostra o plano de corte (módulo, tipo, local, tamanho) e só então escreve os chunks: um assunto por chunk, até cerca de 4 mil tokens, com o texto literal. Atualiza os índices e o glossário.</p>
+      <p class="gatep">Portão: você aprova o plano de corte antes de qualquer chunk existir.</p>
+    </div>
+  </div>
+
+  <div class="cmd">
+    <div><h3>/bezalel:demand &lt;pedido&gt;</h3><p class="when">Cada coisa nova que você quer. <code>/bezalel:demand 0007</code> retoma uma que parou.</p></div>
+    <div>
+      <p>O orchestrator numera e classifica o pedido (funcionalidade, mudança, correção, conhecimento ou pergunta). O analyst escreve a spec com critérios de aceite concretos e devolve as perguntas numeradas, com sugestão. O architect desenha o protótipo, se houver telas, e escreve o plano em tarefas pequenas. Depois o developer constrói tarefa por tarefa e o qa prova cada critério com testes.</p>
+      <p>Demanda de conhecimento (escrever ou corrigir um PRD, registrar decisões) não tem código: o mesmo OK da spec aprova os rascunhos.</p>
+      <p class="gatep">Portões: spec, protótipo e plano.</p>
+      <p><code>--quick</code> pula o protótipo e, no fechamento, o evaluator e o security. Os portões de spec e de plano, as decisões e o <code>status.md</code> do módulo continuam. <code>--deep</code> roda analyst e architect no opus; sem ele, rodam no sonnet.</p>
+    </div>
+  </div>
+
+  <div class="cmd">
+    <div><h3>/bezalel:done &lt;NNNN&gt;</h3><p class="when">Com a construção terminada.</p></div>
+    <div>
+      <p>Se a demanda grava ou expõe dados ou dinheiro, ou muda login ou acesso, o evaluator tenta quebrar a entrega e o security procura falhas. Ler dados numa tela que já existe, ou mudar layout e texto, não conta como sensível. Depois, o reviewer confere código, spec, plano e <code>delivery.md</code> em uma rodada. O que quebrar volta para o developer e o qa.</p>
+      <p>Ao fechar, aplica no conhecimento só a lista "Mudanças no conhecimento" do <code>delivery.md</code>, atualiza o <code>status.md</code> do módulo e, com duas ou mais demandas fechadas e um padrão repetido, propõe uma skill do projeto.</p>
+      <p class="gatep">Portão: você aprova o <code>delivery.md</code>.</p>
+      <p><code>--full</code> força evaluator e security. <code>--rounds 3</code> permite até 3 rodadas de revisão.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="equipe">
+<div class="wrap">
+  <h2>A equipe de agentes</h2>
+  <p class="intro">Cada agente tem uma lente e um arquivo de saída. Nenhum fala com você, e nenhum aprova o próprio trabalho.</p>
+  <div class="tw">
+  <table>
+    <thead><tr><th>Agente</th><th>O que faz</th><th>Escreve</th></tr></thead>
+    <tbody>
+      <tr><td>orchestrator</td><td>Abre a demanda, numera, classifica, marca se é sensível. Também propõe skills no fechamento.</td><td><code>request.md</code></td></tr>
+      <tr><td>analyst</td><td>Escreve a spec: escopo, regras com origem, critérios de aceite, mensagens literais.</td><td><code>spec.md</code></td></tr>
+      <tr><td>architect</td><td>Desenha o protótipo e quebra a spec em tarefas, cada uma ligada a critérios de aceite.</td><td><code>prototype/</code>, <code>plan.md</code></td></tr>
+      <tr><td>developer</td><td>Escreve o código das tarefas, exatamente nos arquivos e textos que o plano e a spec dão.</td><td>código</td></tr>
+      <tr><td>qa</td><td>Escreve e roda os testes, pelo menos um por critério, nomeado com o id do critério.</td><td>testes</td></tr>
+      <tr><td>evaluator</td><td>Tenta quebrar a entrega com casos tirados das regras da spec. Escreve o relatório de entrega.</td><td><code>evals.md</code>, <code>delivery.md</code></td></tr>
+      <tr><td>security</td><td>Procura segredos, pacotes vulneráveis, injeção, validação só no navegador e dados expostos.</td><td>handoff</td></tr>
+      <tr><td>reviewer</td><td>Última leitura: o código faz a spec e o plano, e nada além? Os testes são honestos?</td><td>handoff</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Todos rodam em sonnet por padrão. Cada passo termina com um veredito: <code>approved</code>, <code>warning</code> ou <code>blocked</code>.</p>
+</div>
+</section>
+
+<section id="projeto">
+<div class="wrap">
+  <h2>O que o Bezalel guarda no seu projeto</h2>
+  <p class="intro">Tudo vive em uma pasta, <code>bezalel/</code>, na raiz do projeto. O plugin nunca guarda dados do seu projeto, e o seu código nunca guarda conhecimento.</p>
+  <div class="cols">
+<pre class="tree">bezalel/
+├── context.md            <em>objetivo, público, idioma</em>
+├── stack.md              <em>tecnologias e por quê</em>
+├── knowledge/
+│   ├── index.md          <em>mapa de módulos</em>
+│   ├── glossary.md       <em>termos do projeto</em>
+│   ├── sources/          <em>documentos originais</em>
+│   └── modules/&lt;módulo&gt;/
+│       ├── prd.md        <em>o que o módulo deveria ser</em>
+│       ├── status.md     <em>o que ele é hoje</em>
+│       └── chunks/       <em>pedaços literais das fontes</em>
+├── work/0001-slug/
+│   ├── request.md  spec.md  plan.md
+│   ├── evals.md    delivery.md
+│   └── prototype/  handoffs/
+├── decisions/            <em>uma decisão por arquivo</em>
+└── skills-proposed/      <em>propostas aguardando você</em></pre>
+    <dl>
+      <dt>prd.md e status.md</dt>
+      <dd>Cada módulo tem dois arquivos: um diz o que ele deveria ser, o outro diz o quanto já é. A distância entre os dois é o trabalho que falta.</dd>
+      <dt>handoffs</dt>
+      <dd>Notas curtas, de 300 a 500 tokens, que um agente deixa para o próximo. O contexto passa por links, não por cópias.</dd>
+      <dt>decisions</dt>
+      <dd>Cada escolha que molda o sistema fica registrada com o motivo, as alternativas e as suas palavras.</dd>
+      <dt>Idioma</dt>
+      <dd>Pastas, arquivos, chaves e vereditos ficam em inglês. Spec, plano e relatórios saem no idioma que você escolheu no <code>init</code>. Regras de negócio nunca são traduzidas.</dd>
+    </dl>
+  </div>
+</div>
+</section>
+
+<section id="regras">
+<div class="wrap">
+  <h2>Cinco regras que nenhum agente quebra</h2>
+  <dl>
+    <dt>Nada sem evidência.</dt>
+    <dd>Toda afirmação é <code>confirmed</code> (com a fonte), <code>inferred</code> (diga de onde veio) ou <code>gap</code>. Lacuna vira pergunta para você, nunca um palpite.</dd>
+    <dt>O humano aprova os portões.</dt>
+    <dd>Silêncio, "parece bom até aqui" e a confiança do agente não valem como aprovação. Só um OK explícito.</dd>
+    <dt>Contexto mínimo, bem escolhido.</dt>
+    <dd>Índice, depois módulo, depois só o chunk que importa. Nenhum agente carrega um documento inteiro.</dd>
+    <dt>Toda demanda atualiza a base de conhecimento.</dt>
+    <dd>Ela só fecha depois que o <code>status.md</code> do módulo e as decisões estão em dia.</dd>
+    <dt>Skills são propostas, nunca impostas.</dt>
+    <dd>Um padrão repetido em duas demandas fechadas vira proposta. Ela só entra em <code>.claude/skills/</code> com o seu OK.</dd>
+  </dl>
+</div>
+</section>
+
+<section id="situacoes">
+<div class="wrap">
+  <h2>Em cada situação</h2>
+  <div class="tw">
+  <table>
+    <thead><tr><th>Você quer</th><th>Faça</th></tr></thead>
+    <tbody>
+      <tr><td>Uma funcionalidade nova</td><td><code>/bezalel:demand</code> com o pedido, como você falaria. Grande demais? O orchestrator propõe dividir.</td></tr>
+      <tr><td>Corrigir um erro</td><td><code>/bezalel:demand</code> descrevendo o que acontece e o que deveria acontecer. Vira uma demanda de correção.</td></tr>
+      <tr><td>Uma mudança pequena</td><td><code>/bezalel:demand</code> com <code>--quick</code>.</td></tr>
+      <tr><td>Uma spec ou um plano difíceis</td><td><code>/bezalel:demand</code> com <code>--deep</code>.</td></tr>
+      <tr><td>Mudar um PRD ou registrar decisões</td><td><code>/bezalel:demand</code> com o pedido. É uma demanda de conhecimento, sem código.</td></tr>
+      <tr><td>Receber um manual ou regulamento</td><td><code>/bezalel:ingest</code> com o arquivo.</td></tr>
+      <tr><td>Retomar o que parou</td><td><code>/bezalel:demand 0007</code>. Ele lê o estado e o último handoff e volta ao passo certo.</td></tr>
+      <tr><td>Fechar uma demanda construída</td><td><code>/bezalel:done 0007</code>. Se não lembra o número, olhe <code>bezalel/work/</code>.</td></tr>
+      <tr><td>Checagem completa numa demanda comum</td><td><code>/bezalel:done 0007 --full</code>.</td></tr>
+      <tr><td>Mais de uma rodada de revisão</td><td><code>/bezalel:done 0007 --rounds 3</code>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:18px">Quando um agente quer instalar um pacote fora do <code>stack.md</code>, ou o seu servidor ocupa a porta dos testes, ele pergunta antes. Ninguém para um processo seu.</p>
+</div>
+</section>
+
+<section id="teoria">
+<div class="wrap">
+  <h2>De onde vem e por quê</h2>
+  <p>O nome vem de Êxodo 31: Bezalel é o artesão que construiu o tabernáculo exatamente conforme o modelo que recebeu. A ideia do plugin é a mesma: o modelo é a spec, e a entrega é julgada contra ela.</p>
+  <p>O Bezalel não inventa muito. Ele junta ideias antigas e testadas da engenharia de software e as adapta ao trabalho com IA. Foi inspirado nas ferramentas de desenvolvimento guiado por especificação, como GitHub Spec Kit, Kiro e o método BMAD. Ficou com o que elas têm de melhor (spec antes do código, portões, agentes com papéis) e cortou o excesso: são 4 comandos e 8 agentes, não dezenas.</p>
+  <p>Um modelo de linguagem preenche lacunas com o que parece plausível. Sem spec, ele inventa regras. Por isso a spec é o contrato: o que não está nela vira pergunta, não palpite.</p>
+
+  <div class="tw" style="margin-top:30px">
+  <table>
+    <thead><tr><th>Teoria</th><th>A ideia</th><th>Onde aparece no Bezalel</th></tr></thead>
+    <tbody>
+      <tr><td>Spec-Driven Development</td><td>A spec é a fonte da verdade; o código é consequência e os testes provam que ela foi cumprida.</td><td>O analyst escreve a <code>spec.md</code>. O qa e o evaluator a usam como oráculo: certo é o que a spec diz, não o que o código faz.</td></tr>
+      <tr><td>Ciclo de vida iterativo (SDLC)</td><td>O ciclo inteiro roda em fatias pequenas, em vez de uma vez só para o sistema todo.</td><td>Cada demanda é uma volta completa: requisitos, design, construção, testes, verificação e entrega.</td></tr>
+      <tr><td>BDD, ATDD e Specification by Example</td><td>Critérios de aceite escritos antes, com exemplos concretos em Dado, Quando e Então.</td><td>Cada critério de aceite tem valores concretos, e cada teste leva o id do critério no nome.</td></tr>
+      <tr><td>Domain-Driven Design</td><td>Dividir o sistema em partes coesas, com a linguagem do negócio.</td><td>Os módulos, cada um com seu <code>prd.md</code>, <code>status.md</code> e glossário.</td></tr>
+      <tr><td>Architecture Decision Records</td><td>Registrar cada decisão com o motivo e as alternativas, para ninguém redescobrir depois.</td><td>A pasta <code>decisions/</code>, com a sua citação literal.</td></tr>
+      <tr><td>Pirâmide de testes e TDD</td><td>Muitos testes rápidos nas regras, poucos nos fluxos de tela, e nenhum que afirme o que o código faz em vez do que a spec diz.</td><td>O qa testa regras e dinheiro em unidade e telas em fluxo. Nunca afrouxa um teste para ficar verde.</td></tr>
+      <tr><td>Testes adversariais e evals</td><td>Medir um sistema tentando quebrá-lo, com casos tirados das regras.</td><td>O evaluator ataca valores, datas, campos vazios, duplicados e fluxos pela metade, no servidor e na tela.</td></tr>
+      <tr><td>OWASP</td><td>As falhas de segurança mais comuns, e como achá-las.</td><td>O security checa segredos, injeção, validação no servidor, acesso e dados em log.</td></tr>
+      <tr><td>Contexto mínimo</td><td>Um modelo rende mais com o contexto certo do que com todo o contexto.</td><td>Índice, módulo, chunk. Handoffs curtos. O plugin carrega só descrições no começo de cada sessão, cerca de 700 tokens.</td></tr>
+      <tr><td>Humano no circuito</td><td>Decisões caras de desfazer ficam com a pessoa.</td><td>Os portões de spec, protótipo, plano e fechamento. A IA propõe; você decide.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="margin-top:44px">Para estudar</h3>
+  <ul class="plain">
+    <li>Specification by Example, de Gojko Adzic: critérios de aceite concretos.</li>
+    <li>Test-Driven Development: By Example, de Kent Beck.</li>
+    <li>Learning Domain-Driven Design, de Vlad Khononov, antes do clássico de Eric Evans.</li>
+    <li>Fundamentals of Software Architecture, de Mark Richards e Neal Ford, e o texto de Michael Nygard sobre ADRs.</li>
+    <li>Working Effectively with Legacy Code, de Michael Feathers: mudar sem quebrar.</li>
+    <li>Accelerate, de Forsgren, Humble e Kim: entrega em lotes pequenos.</li>
+    <li>OWASP Top 10 e OWASP Top 10 para aplicações com LLM.</li>
+    <li>"Building effective agents", da Anthropic: como montar agentes que funcionam.</li>
+  </ul>
+  <p>Um jeito de estudar junto com o projeto: a cada demanda, abra o que o Bezalel gerou (spec, plano, evals, delivery) e procure nele a teoria desta tabela.</p>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+  <p>Bezalel é open source, licença MIT. Repositório: <a href="https://github.com/ottosdev/bezalel">ottosdev/bezalel</a>. O modo <code>--quick</code> e o fechamento enxuto foram testados ponta a ponta em um app de finanças pessoais.</p>
+  <p>Instalar de outro jeito: <code>claude plugin install bezalel@bezalel --scope project</code> para o time inteiro; <code>claude --plugin-dir /caminho/para/bezalel</code> para testar uma cópia sem instalar; <code>claude plugin update bezalel@bezalel</code> para atualizar e <code>claude plugin uninstall bezalel@bezalel</code> para remover (a pasta <code>bezalel/</code> dos projetos fica).</p>
+</div>
+</footer>
+
+<script>
+(function(){
+  var track=document.getElementById('track'),note=document.getElementById('modenote');
+  var text={
+    normal:'Demanda comum: protótipo, se a spec tiver telas, revisão em uma rodada. Evals e segurança só rodam se a demanda for sensível, ou com --full.',
+    sensivel:'Demanda sensível, a que grava ou expõe dados ou dinheiro, ou muda login ou acesso: o evaluator tenta quebrar a entrega e o security procura falhas antes da revisão.',
+    quick:'Com --quick: sem protótipo e, no fechamento, sem evaluator e sem security. Spec, plano, decisões e o status do módulo continuam.'
+  };
+  function set(m){
+    track.setAttribute('data-mode',m); note.textContent=text[m];
+    document.querySelectorAll('.modes button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===m)});
+    track.querySelectorAll('li').forEach(function(li){
+      var s=li.querySelector('.sr'); if(s) s.remove();
+      if(li.dataset.in.split(' ').indexOf(m)<0){var x=document.createElement('i');x.className='sr';x.textContent=' (pulado)';li.querySelector('b').appendChild(x);}
+    });
+  }
+  document.querySelectorAll('.modes button').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.mode)})});
+  set('normal');
+  var c=document.getElementById('copy');
+  c.addEventListener('click',function(){
+    var t=document.getElementById('inst').textContent;
+    var done=function(){c.textContent='Copiado';setTimeout(function(){c.textContent='Copiar'},1600)};
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,done)}else{done()}
+  });
+})();
+</script>
+</body>
+</html>
